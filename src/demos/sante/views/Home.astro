@@ -1,0 +1,1458 @@
+---
+import Layout from '../Layout.astro';
+import CareIcon from '../components/CareIcon.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Photo from '../components/Photo.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Sparkle from '../components/Sparkle.astro';
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { care, findCare, type Care } from '../data/care';
+import { home, meta } from '../content';
+import { formatCarePrice, formatDuration } from '../format';
+import { bookingLink, pages } from '../routes';
+import { richText } from '../text';
+
+const firstVisit = findCare('consultation');
+/**
+ * The four steps sit on a smile: the curve runs from the centre of the first number to the centre
+ * of the last (y = 28 + 480·t·(1 − t) in the 1000 × 150 drawing). The two middle steps, a third and
+ * two thirds of the way along, sit 107 px lower than the outer ones.
+ */
+const drops = [0, 107, 107, 0];
+
+/* "What brings you here?": each situation with the treatment it leads to. */
+const needs = home.needs.items
+  .map((item) => ({ ...item, treatment: findCare(item.care) }))
+  .filter((item): item is typeof item & { treatment: Care } => Boolean(item.treatment));
+---
+
+<Layout title={meta.home.title} description={meta.home.description} current="home">
+  <!-- ---------- Hero ---------- -->
+  <section class="hero">
+    <div class="s-container hero__inner">
+      <div class="hero__text">
+        <p class="s-eyebrow hero__rise">{home.eyebrow}</p>
+        <h1 class="s-h1 hero__rise" set:html={richText(home.title)} />
+        <p class="s-lead hero__rise">{home.text}</p>
+        <div class="hero__actions hero__rise">
+          <a class="s-button s-button--primary" href={pages.booking}>
+            {home.primary}
+            <DemoIcon name="arrow" />
+          </a>
+          <a class="s-button s-button--outline" href={pages.care}>{home.secondary}</a>
+        </div>
+        <ul class="hero__promises hero__rise">
+          {
+            home.promises.map((promise) => (
+              <li>
+                <span class="hero__check">
+                  <DemoIcon name="check" />
+                </span>
+                {promise}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="hero__visual">
+        <span class="hero__blob hero__blob--coral" aria-hidden="true"></span>
+        <span class="hero__blob hero__blob--mint" aria-hidden="true"></span>
+        <span class="hero__disc" aria-hidden="true"></span>
+        <div class="s-frame s-frame--capsule hero__photo">
+          <Photo name="smile-woman" alt={home.imageAlt} sizes="(min-width: 64rem) 25vw, 70vw" priority />
+        </div>
+        <div class="s-frame s-frame--round hero__brushes" aria-hidden="true">
+          <Photo name="brushes" alt="" sizes="(min-width: 64rem) 12vw, 30vw" priority />
+        </div>
+        <Sparkle class="hero__star hero__star--big" />
+        <Sparkle class="hero__star hero__star--small" />
+
+        <div class="next" data-next-slot>
+          <p class="next__label">
+            <span class="next__icon"><DemoIcon name="calendar" /></span>
+            {home.next.label}
+          </p>
+          <p class="next__when" data-next-when hidden></p>
+          {firstVisit && (
+            <p class="next__care" data-next-care hidden>
+              {firstVisit.name} · {formatDuration(firstVisit.duration)}
+            </p>
+          )}
+          <a class="s-button s-button--dark next__cta" href={pages.booking} data-next-link>
+            <span data-next-text data-ready-text={home.next.cta}>{home.next.fallback}</span>
+            <DemoIcon name="arrow" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- A band of good things to know, scrolling slowly ---------- -->
+  <div class="marquee-wrap">
+    <section class="marquee" aria-label={home.marquee.label}>
+      <div class="marquee__track">
+        {
+          [0, 1].map((copy) => (
+            <ul class="marquee__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {home.marquee.items.map((item) => (
+                <li>
+                  <Sparkle class="marquee__star" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- ---------- What brings you here? A situation leads to its treatment ---------- -->
+  <section class="s-section needs" aria-labelledby="needs-title">
+    <div class="s-container needs__inner">
+      <div class="needs__intro">
+        <SectionHead eyebrow={home.needs.label} title={home.needs.title} text={home.needs.text} id="needs-title" />
+        <fieldset class="needs__choices" data-needs-choices data-appear>
+          <legend class="needs__legend">{home.needs.choose}</legend>
+          {
+            needs.map((item, index) => (
+              <label class="needs__choice" data-tint={item.care}>
+                <input type="radio" name="need" value={item.care} checked={index === 0} />
+                <span>
+                  <CareIcon name={item.treatment.icon} />
+                  {item.label}
+                </span>
+              </label>
+            ))
+          }
+        </fieldset>
+      </div>
+      <div class="needs__answers" data-needs aria-live="polite" data-appear>
+        {
+          needs.map((item, index) => (
+            <article class:list={['answer', { 'is-active': index === 0 }]} data-answer={item.care} data-tint={item.care}>
+              <Sparkle class="answer__star" />
+              <p class="answer__label">{home.needs.answer}</p>
+              <div class="answer__head">
+                <span class="s-badge answer__badge">
+                  <CareIcon name={item.treatment.icon} />
+                </span>
+                <h3 class="answer__name">{item.treatment.name}</h3>
+              </div>
+              <p class="answer__text">{item.text}</p>
+              <ul class="answer__meta">
+                <li>{formatDuration(item.treatment.duration)}</li>
+                <li>{formatCarePrice(item.treatment)}</li>
+                {item.treatment.course && <li>{item.treatment.course}</li>}
+              </ul>
+              <div class="answer__actions">
+                <a class="s-button s-button--dark" href={bookingLink({ care: item.care })}>
+                  {home.needs.book}
+                  <DemoIcon name="arrow" />
+                </a>
+                <a class="s-link" href={`${pages.care}#${item.care}`}>{home.needs.more}</a>
+              </div>
+            </article>
+          ))
+        }
+        <p class="needs__note">{home.needs.note}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Treatments ---------- -->
+  <section class="s-section care" aria-labelledby="care-title">
+    <div class="s-container">
+      <SectionHead eyebrow={home.care.label} title={home.care.title} id="care-title" link={{ href: pages.care, text: home.care.link }} />
+      <ul class="care__grid">
+        {
+          care.map((item, index) => (
+            <li data-appear style={`transition-delay: ${(index % 4) * 70}ms`}>
+              <a class="care-card" href={`${pages.care}#${item.id}`} data-tint={item.id}>
+                <span class="s-badge care-card__badge">
+                  <CareIcon name={item.icon} />
+                </span>
+                <h3 class="care-card__name">{item.name}</h3>
+                <p class="care-card__summary">{item.summary}</p>
+                <p class="care-card__meta">
+                  <span>{formatDuration(item.duration)}</span>
+                  <span>{formatCarePrice(item)}</span>
+                </p>
+                <span class="care-card__arrow" aria-hidden="true">
+                  <DemoIcon name="arrow" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ---------- The practice ---------- -->
+  <section class="practice s-panel s-mint" aria-labelledby="practice-title">
+    <div class="s-container practice__inner">
+      <div class="practice__visual" data-appear>
+        <div class="s-frame s-frame--capsule practice__photo">
+          <Photo name="room-orange" alt={home.practice.imageAlt} sizes="(min-width: 56rem) 28vw, 70vw" />
+        </div>
+        <div class="s-frame s-frame--round practice__detail">
+          <Photo name="tools-tray" alt={home.practice.detailAlt} sizes="(min-width: 56rem) 14vw, 36vw" />
+        </div>
+        <Sparkle class="practice__star" />
+      </div>
+
+      <div class="practice__text">
+        <SectionHead eyebrow={home.practice.label} title={home.practice.title} text={home.practice.text} id="practice-title" />
+        <ul class="practice__points" data-appear>
+          {
+            home.practice.points.map((point) => (
+              <li>
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="s-link practice__link" href={pages.practice} data-appear>
+          {home.practice.link}
+          <DemoIcon name="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- First visit: four steps along a smile ---------- -->
+  <section class="s-section visit" aria-labelledby="visit-title">
+    <div class="s-container">
+      <SectionHead eyebrow={home.visit.label} title={home.visit.title} id="visit-title" center />
+      <div class="visit__track" data-appear>
+        <svg class="visit__smile" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 28Q500 268 1000 28" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <ol class="visit__steps">
+          {
+            home.visit.steps.map((step, index) => (
+              <li style={`--drop: ${drops[index] ?? 0}px; --delay: ${index * 140}ms`}>
+                <span class="visit__number">{index + 1}</span>
+                <h3 class="s-h3">{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Availability, filled in by the browser ---------- -->
+  <section class="availability s-panel s-dark" aria-labelledby="availability-title">
+    <div class="s-container availability__inner">
+      <div class="availability__text" data-appear>
+        <p class="s-eyebrow">{home.availability.label}</p>
+        <h2 class="s-h2" id="availability-title" set:html={richText(home.availability.title)} />
+        <p class="s-lead">{home.availability.text}</p>
+        <a class="s-link" href={pages.booking}>
+          {home.availability.link}
+          <DemoIcon name="arrow" />
+        </a>
+      </div>
+
+      <div
+        class="board"
+        data-availability
+        data-days-label={home.availability.days}
+        data-slots-of={home.availability.slotsOf('{day}')}
+        data-none={home.availability.none}
+        data-closed={home.availability.closed}
+        data-book={bookingLink()}
+        hidden
+      >
+        <div class="board__days" role="group" aria-label={home.availability.days} data-days></div>
+        <div class="board__slots" aria-live="polite">
+          <p class="board__title" data-slots-title></p>
+          <ul class="board__list" data-slots></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Questions ---------- -->
+  <section class="s-section faq" aria-labelledby="faq-title">
+    <div class="s-container faq__inner">
+      <div class="faq__head">
+        <SectionHead eyebrow={home.faq.label} title={home.faq.title} id="faq-title" />
+        <div class="s-frame faq__photo" data-appear>
+          <Photo name="smile-portrait" alt="" sizes="(min-width: 56rem) 30vw, 90vw" />
+        </div>
+      </div>
+      <div class="faq__list" data-appear>
+        {
+          home.faq.items.map((item, index) => (
+            <details class="faq__item" open={index === 0}>
+              <summary>
+                <span set:html={richText(item.question)} />
+                <span class="faq__icon" aria-hidden="true">
+                  <DemoIcon name="plus" />
+                </span>
+              </summary>
+              <p>{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ContactBand />
+</Layout>
+
+<script>
+  import { initHome } from '../scripts/home';
+
+  initHome();
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow-x: clip;
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(4rem, 8vw, 7rem);
+    background:
+      radial-gradient(ellipse 40% 55% at 82% 30%, rgb(223 240 232 / 0.9), transparent 70%),
+      radial-gradient(ellipse 30% 40% at 0% 100%, rgb(255 217 160 / 0.35), transparent 70%);
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 3.5rem clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .hero__text {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+  }
+
+  /* Sized so that "tout en douceur" fits on its own line, with one long smile under it. */
+  .hero__text :global(.s-h1) {
+    max-width: 12ch;
+    font-size: clamp(2.8rem, 1.4rem + 4.2vw, 5.25rem);
+  }
+
+  .hero__rise {
+    animation: s-rise 0.9s var(--s-ease) both;
+  }
+
+  .hero__rise:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .hero__rise:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .hero__rise:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .hero__rise:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .hero__promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.5rem;
+    margin-top: 0.8rem;
+    font-size: var(--s-text-small);
+    font-weight: 600;
+  }
+
+  .hero__promises li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .hero__check {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--s-mint-strong);
+  }
+
+  .hero__check :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+    stroke-width: 2.4;
+  }
+
+  /* The picture: a tall capsule, a round detail, a sun disc and the next free slot. */
+  .hero__visual {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 34rem;
+    aspect-ratio: 1 / 1.1;
+    justify-self: end;
+  }
+
+  .hero__disc {
+    position: absolute;
+    left: 6%;
+    top: 22%;
+    width: 56%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--s-sun);
+    opacity: 0.6;
+    animation: s-rise 1.2s var(--s-ease) 0.2s both;
+  }
+
+  .hero__photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 68%;
+    height: 94%;
+    box-shadow: var(--s-shadow);
+    animation: s-open 1.3s var(--s-ease) both;
+  }
+
+  .hero__photo :global(.photo) {
+    animation: s-settle 1.8s var(--s-ease) both;
+  }
+
+  .hero__brushes {
+    position: absolute;
+    left: 2%;
+    top: 3%;
+    width: 30%;
+    aspect-ratio: 1;
+    border: 6px solid var(--s-bg);
+    box-shadow: var(--s-shadow);
+    animation: s-pop 0.9s var(--s-bounce) 0.5s both;
+  }
+
+  .hero :global(.hero__star) {
+    position: absolute;
+    color: var(--s-coral);
+    animation:
+      s-pop 0.8s var(--s-bounce) 0.8s both,
+      s-twinkle 6s ease-in-out 1.8s infinite;
+  }
+
+  .hero :global(.hero__star--big) {
+    top: 8%;
+    right: -5%;
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .hero :global(.hero__star--small) {
+    top: 20%;
+    right: -9%;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--s-ink);
+    animation-delay: 0.95s, 2.6s;
+  }
+
+  .next {
+    position: absolute;
+    left: 0;
+    bottom: 3%;
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    width: min(19.5rem, 64%);
+    padding: 1.25rem 1.35rem 1.35rem;
+    border-radius: 26px;
+    background: var(--s-surface);
+    box-shadow: var(--s-shadow-lift);
+    animation: s-rise 1s var(--s-ease) 0.65s both;
+  }
+
+  .next__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--s-ink-soft);
+  }
+
+  .next__icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--s-mint);
+    color: var(--s-ink);
+  }
+
+  .next__icon :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .next__when {
+    font-family: var(--s-serif);
+    font-size: 1.6rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 450;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .next__care {
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  .next__cta {
+    width: 100%;
+    min-height: 2.9rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Two soft shapes drift slowly behind the picture, so the opening never stands still. */
+  .hero__blob {
+    position: absolute;
+    z-index: -1;
+    border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+    filter: blur(2px);
+    animation: s-drift 16s ease-in-out infinite alternate;
+  }
+
+  .hero__blob--coral {
+    right: -14%;
+    bottom: 4%;
+    width: 52%;
+    aspect-ratio: 1;
+    background: var(--s-coral-soft);
+  }
+
+  .hero__blob--mint {
+    left: 18%;
+    top: -6%;
+    width: 38%;
+    aspect-ratio: 1.2;
+    background: var(--s-mint);
+    animation-duration: 19s;
+    animation-delay: -6s;
+  }
+
+  .hero :global(.hero__star--tiny) {
+    bottom: 30%;
+    right: -3%;
+    width: 1rem;
+    height: 1rem;
+    color: var(--s-sun);
+    filter: drop-shadow(0 0 0.4rem rgb(255 179 71 / 0.6));
+    animation-delay: 1.1s, 3.4s;
+  }
+
+  /* ---------- Good to know: a coral band, slightly tilted, that scrolls on its own ---------- */
+  /* The tilted band is wider than the screen: its frame cuts what sticks out. */
+  .marquee-wrap {
+    position: relative;
+    z-index: 1;
+    overflow: clip;
+    margin-block: clamp(-2.5rem, -3vw, -1.5rem) clamp(0rem, 1vw, 1rem);
+    padding-block: 1.5rem;
+  }
+
+  .marquee {
+    padding-block: 1rem;
+    overflow: hidden;
+    background: var(--s-coral);
+    color: var(--s-forest);
+    transform: rotate(-1.6deg) scale(1.04);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: s-marquee 42s linear infinite;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__list {
+    display: flex;
+    flex: none;
+  }
+
+  .marquee__list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding-right: 1.1rem;
+    font-family: var(--s-serif);
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .marquee :global(.marquee__star) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--s-surface);
+  }
+
+  @keyframes s-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---------- What brings you here? ---------- */
+  .needs__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    align-items: start;
+    gap: 3rem clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .needs__intro :global(.section-head) {
+    margin-bottom: 2rem;
+  }
+
+  .needs__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .needs__legend {
+    width: 100%;
+    margin-bottom: 0.9rem;
+    padding: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--s-ink-soft);
+  }
+
+  .needs__choice {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .needs__choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .needs__choice span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.1rem 0.7rem 0.75rem;
+    border: 1.5px solid var(--s-line);
+    border-radius: 999px;
+    background: var(--s-surface);
+    font-weight: 600;
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      transform 0.4s var(--s-bounce);
+  }
+
+  .needs__choice span :global(svg) {
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0.3rem;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--tint-strong);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .needs__choice:hover span {
+    border-color: var(--tint-strong);
+    transform: translateY(-2px);
+  }
+
+  .needs__choice input:checked + span {
+    border-color: var(--tint-strong);
+    background: var(--tint);
+  }
+
+  .needs__choice input:checked + span :global(svg) {
+    background: var(--tint-strong);
+    color: var(--s-surface);
+  }
+
+  .needs__choice input:focus-visible + span {
+    outline: 2px solid var(--s-coral-strong);
+    outline-offset: 3px;
+  }
+
+  .needs__answers {
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* The answer takes the colour of its treatment. Without the script, every answer is listed. */
+  .answer {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+    border-radius: var(--s-radius-lg);
+    background: var(--tint);
+    overflow: hidden;
+  }
+
+  .needs__answers:global(.is-ready) .answer:not(:global(.is-active)) {
+    display: none;
+  }
+
+  .needs__answers:global(.is-ready) .answer:global(.is-active) {
+    animation: s-rise 0.6s var(--s-ease) both;
+  }
+
+  .answer :global(.answer__star) {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    color: var(--tint-strong);
+    opacity: 0.35;
+    animation: s-twinkle 6s ease-in-out infinite;
+  }
+
+  .answer__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tint-strong);
+  }
+
+  .answer__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .answer__badge {
+    width: 4rem;
+    height: 4rem;
+    background: var(--tint-strong);
+    color: var(--s-surface);
+  }
+
+  .answer__name {
+    font-family: var(--s-serif);
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 480;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .answer__text {
+    max-width: 42ch;
+    font-size: 1.0625rem;
+  }
+
+  .answer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .answer__meta li {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .answer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .needs__note {
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  /* ---------- Treatments ---------- */
+  .care__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .care__grid li {
+    display: grid;
+  }
+
+  .care-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.6rem;
+    padding: 1.6rem 1.5rem 1.4rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--s-radius-lg);
+    background: color-mix(in srgb, var(--tint) 55%, var(--s-surface));
+    transition:
+      background-color 0.4s ease,
+      border-color 0.3s ease,
+      box-shadow 0.4s ease,
+      transform 0.5s var(--s-ease);
+  }
+
+  /* Each treatment has its own soft colour; on hover it deepens and the icon tilts. */
+  .care-card:hover {
+    border-color: var(--tint-strong);
+    background: var(--tint);
+    box-shadow: var(--s-shadow-lift);
+    transform: translateY(-4px);
+  }
+
+  .care-card__badge {
+    margin-bottom: 0.9rem;
+    background: var(--tint);
+    color: var(--tint-strong);
+  }
+
+  .care-card:hover .care-card__badge {
+    background: var(--tint-strong);
+    color: var(--s-surface);
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .care-card__name {
+    font-family: var(--s-serif);
+    font-size: 1.35rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 480;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .care-card__summary {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--s-ink-soft);
+  }
+
+  .care-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+    font-size: 0.8125rem;
+    font-weight: 650;
+  }
+
+  .care-card__meta span {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.75);
+    white-space: nowrap;
+  }
+
+  .care-card__arrow {
+    position: absolute;
+    top: 2.25rem;
+    right: 1.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--s-ink);
+    color: var(--s-on-dark);
+    transform: scale(0.85);
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s var(--s-bounce);
+  }
+
+  .care-card__arrow :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .care-card:hover .care-card__arrow,
+  .care-card:focus-visible .care-card__arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- The practice ---------- */
+  .practice {
+    padding-block: var(--s-section);
+  }
+
+  .practice__inner {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 3.5rem clamp(3rem, 7vw, 7rem);
+  }
+
+  .practice__visual {
+    position: relative;
+    width: 100%;
+    max-width: 34rem;
+    aspect-ratio: 1 / 1.15;
+  }
+
+  .practice__photo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 70%;
+    height: 100%;
+  }
+
+  .practice__detail {
+    position: absolute;
+    right: 0;
+    bottom: 8%;
+    width: 46%;
+    aspect-ratio: 1;
+    border: 7px solid var(--s-mint);
+  }
+
+  .practice :global(.practice__star) {
+    position: absolute;
+    right: 10%;
+    top: 12%;
+    width: 2.6rem;
+    height: 2.6rem;
+    color: var(--s-coral);
+    animation: s-twinkle 6s ease-in-out infinite;
+  }
+
+  .practice__text :global(.section-head) {
+    margin-bottom: 2.25rem;
+  }
+
+  .practice__points {
+    display: grid;
+    gap: 0;
+    border-top: 1.5px solid rgb(18 48 43 / 0.14);
+  }
+
+  .practice__points li {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 0.4rem 2rem;
+    padding-block: 1.1rem;
+    border-bottom: 1.5px solid rgb(18 48 43 / 0.14);
+  }
+
+  .practice__points h3 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .practice__points p {
+    color: var(--s-ink-soft);
+  }
+
+  .practice__link {
+    margin-top: 2rem;
+  }
+
+  /* ---------- First visit ---------- */
+  .visit__track {
+    position: relative;
+  }
+
+  /* The smile joins the centres of the first and last numbers (columns of a quarter each). */
+  .visit__smile {
+    position: absolute;
+    top: 0;
+    left: 12.5%;
+    width: 75%;
+    height: 150px;
+    overflow: visible;
+  }
+
+  .visit__smile path {
+    fill: none;
+    stroke: var(--s-coral);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  /* It opens from the middle, like the smiles under the titles. */
+  .visit__track:global(.is-visible) .visit__smile {
+    animation: visit-open 1.6s var(--s-ease) 0.2s both;
+  }
+
+  @keyframes visit-open {
+    from {
+      clip-path: inset(-10% 50% -10% 50%);
+    }
+
+    to {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+
+  .visit__steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .visit__steps li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.6rem;
+    padding: var(--drop) 1rem 0;
+    text-align: center;
+  }
+
+  .visit__number {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0.9rem;
+    border: 2px solid var(--s-coral);
+    border-radius: 50%;
+    background: var(--s-bg);
+    font-family: var(--s-serif);
+    font-size: 1.4rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 500;
+  }
+
+  .visit__steps li:last-child .visit__number {
+    border-color: var(--s-coral);
+    background: var(--s-coral);
+    color: var(--s-forest);
+  }
+
+  .visit__track:global(.is-visible) .visit__number {
+    animation: s-pop 0.7s var(--s-bounce) calc(var(--delay) + 0.3s) both;
+  }
+
+  .visit__steps p {
+    max-width: 24ch;
+    color: var(--s-ink-soft);
+  }
+
+  /* ---------- Availability ---------- */
+  .availability {
+    padding-block: var(--s-section);
+    background:
+      radial-gradient(ellipse 40% 60% at 100% 0%, rgb(169 216 195 / 0.16), transparent 70%),
+      radial-gradient(ellipse 30% 50% at 0% 100%, rgb(255 122 89 / 0.12), transparent 70%),
+      var(--s-forest);
+  }
+
+  .availability__inner {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: center;
+    gap: 3rem clamp(3rem, 6vw, 6rem);
+  }
+
+  .availability__text {
+    display: grid;
+    justify-items: start;
+    gap: 1.2rem;
+  }
+
+  .availability__text :global(.s-link) {
+    margin-top: 0.6rem;
+  }
+
+  .board {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--s-line-dark);
+    border-radius: var(--s-radius-lg);
+    background: rgb(243 246 241 / 0.04);
+  }
+
+  .board__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(4.4rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .board__days :global(.day) {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: 0.8rem 0.3rem 0.75rem;
+    border: 1px solid var(--s-line-dark);
+    border-radius: 18px;
+    background: transparent;
+    color: var(--s-on-dark);
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.4s var(--s-bounce);
+  }
+
+  .board__days :global(.day:hover:not(:disabled)) {
+    border-color: var(--s-on-dark);
+    transform: translateY(-2px);
+  }
+
+  .board__days :global(.day[aria-pressed='true']) {
+    border-color: var(--s-sun);
+    background: var(--s-sun);
+    color: var(--s-forest);
+  }
+
+  .board__days :global(.day:disabled) {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .board__days :global(.day__weekday) {
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .board__days :global(.day__number) {
+    font-family: var(--s-serif);
+    font-size: 1.75rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 450;
+    line-height: 1.15;
+  }
+
+  .board__days :global(.day__count) {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+
+  .board__title {
+    margin-bottom: 1rem;
+    font-weight: 650;
+  }
+
+  .board__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .board__list :global(a) {
+    display: inline-grid;
+    place-items: center;
+    min-width: 5.2rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: var(--s-on-dark);
+    color: var(--s-forest);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.2s ease,
+      transform 0.35s var(--s-bounce);
+  }
+
+  .board__list :global(a:hover) {
+    background: var(--s-coral);
+    transform: translateY(-2px);
+  }
+
+  .board__list :global(.board__empty) {
+    color: var(--s-on-dark-soft);
+  }
+
+  /* ---------- Questions ---------- */
+  .faq__inner {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: start;
+    gap: 3rem clamp(3rem, 6vw, 6rem);
+  }
+
+  .faq__head {
+    position: sticky;
+    top: 7rem;
+  }
+
+  .faq__head :global(.section-head) {
+    margin-bottom: 2rem;
+  }
+
+  .faq__photo {
+    aspect-ratio: 16 / 10;
+    border-radius: 999px;
+  }
+
+  .faq__list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .faq__item {
+    border-radius: 24px;
+    background: var(--s-surface);
+    transition: box-shadow 0.35s ease;
+  }
+
+  .faq__item[open] {
+    box-shadow: var(--s-shadow);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.35rem 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--s-mint);
+    transition:
+      background-color 0.3s ease,
+      transform 0.45s var(--s-bounce);
+  }
+
+  .faq__icon :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .faq__item[open] .faq__icon {
+    background: var(--s-coral);
+    transform: rotate(45deg);
+  }
+
+  .faq__item p {
+    max-width: 58ch;
+    padding: 0 1.5rem 1.5rem;
+    color: var(--s-ink-soft);
+  }
+
+  /* ---------- Smaller screens ---------- */
+  @media (max-width: 70rem) {
+    .care__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .practice__points li {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 64rem) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__visual {
+      justify-self: center;
+    }
+
+    .availability__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .practice__inner,
+    .faq__inner,
+    .needs__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .needs__answers {
+      position: static;
+    }
+
+    .practice__visual {
+      justify-self: center;
+    }
+
+    .faq__head {
+      position: static;
+    }
+
+    .faq__photo {
+      display: none;
+    }
+
+    /* The steps run down a line instead of along the smile. */
+    .visit__smile {
+      display: none;
+    }
+
+    .visit__steps {
+      grid-template-columns: 1fr;
+      gap: 0;
+      max-width: 32rem;
+      margin-inline: auto;
+    }
+
+    .visit__steps li {
+      position: relative;
+      grid-template-columns: 3.5rem 1fr;
+      justify-items: start;
+      gap: 0.3rem 1.25rem;
+      padding: 0 0 2rem;
+      text-align: left;
+    }
+
+    .visit__steps li::before {
+      content: '';
+      position: absolute;
+      left: calc(1.75rem - 1px);
+      top: 3.5rem;
+      bottom: 0;
+      width: 2px;
+      background: var(--s-coral);
+      opacity: 0.4;
+    }
+
+    .visit__steps li:last-child::before {
+      display: none;
+    }
+
+    .visit__number {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+
+    .visit__steps h3 {
+      padding-top: 0.75rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .care__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__visual {
+      aspect-ratio: auto;
+      display: grid;
+    }
+
+    .hero__photo {
+      position: relative;
+      width: 78%;
+      height: auto;
+      aspect-ratio: 3 / 3.9;
+      justify-self: end;
+    }
+
+    .hero__disc {
+      top: 14%;
+      width: 64%;
+    }
+
+    .hero__brushes {
+      width: 34%;
+    }
+
+    .next {
+      position: relative;
+      bottom: auto;
+      width: 86%;
+      margin-top: -5.5rem;
+    }
+
+    .board__days {
+      display: flex;
+      overflow-x: auto;
+      margin-inline: -0.25rem;
+      padding: 0.25rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .board__days::-webkit-scrollbar {
+      display: none;
+    }
+
+    .board__days :global(.day) {
+      flex: 0 0 4.6rem;
+      scroll-snap-align: start;
+    }
+
+    /* The row fades on the right: more days are waiting there. */
+    .board__days {
+      -webkit-mask: linear-gradient(to right, #000 80%, transparent);
+      mask: linear-gradient(to right, #000 80%, transparent);
+    }
+
+    .hero__actions .s-button {
+      flex: 1 1 100%;
+    }
+  }
+</style>

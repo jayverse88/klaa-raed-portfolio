@@ -1,0 +1,22 @@
+---
+/** A photo framed by the pointed arch. The parent gives the size; extra content (a badge) can be slotted on top. */
+import Photo from './Photo.astro';
+import type { PhotoName } from '../photos';
+
+interface Props {
+  photo: PhotoName;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+}
+
+const { photo, alt, sizes, priority = false, class: className } = Astro.props;
+---
+
+<div class:list={['v-arch', className]}>
+  <div class="v-arch__frame">
+    <Photo name={photo} alt={alt} sizes={sizes} priority={priority} />
+  </div>
+  <slot />
+</div>

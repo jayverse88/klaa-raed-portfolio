@@ -1,0 +1,1375 @@
+---
+/** One offer: its programme, what is included, its departures board, and the booking panel. */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Arch from '../components/Arch.astro';
+import ContactBand from '../components/ContactBand.astro';
+import OmraCard from '../components/OmraCard.astro';
+import PageHero from '../components/PageHero.astro';
+import StarIcon from '../components/StarIcon.astro';
+import TripPass from '../components/TripPass.astro';
+import Layout from '../Layout.astro';
+import { formatDate, formatPrice, formatShortDate } from '../../shared/format';
+import { airports, LOW_SEATS, offers, sortedDepartures, type Offer, type Room } from '../data/offers';
+import { getDictionary } from '../i18n';
+import { offerPath, pages } from '../routes';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+  offer: Offer;
+}
+
+const { lang, offer } = Astro.props;
+const t = getDictionary(lang);
+const other = lang === 'fr' ? 'en' : 'fr';
+const section = offer.kind === 'omra' ? 'omra' : 'trips';
+const departures = sortedDepartures(offer);
+const rooms = Object.entries(offer.rooms) as [Room, number][];
+const related = offers.filter((item) => item.kind === offer.kind && item.id !== offer.id).slice(0, 2);
+const firstRoom = rooms[0]?.[0];
+const firstDeparture = departures[0];
+
+/* Everything the booking script needs to compute the estimate, in the page's language. */
+const bookingConfig = {
+  lang,
+  price: offer.price,
+  rooms: offer.rooms,
+  roomNames: t.booking.rooms,
+  childDiscount: 0.25,
+  cities: t.common.cities,
+  codes: airports,
+  travellerForms: t.booking.travellerForms,
+};
+const stepLabels = t.booking.steps.map((_, index) => t.booking.stepOf(index + 1, t.booking.steps.length));
+---
+
+<Layout
+  lang={lang}
+  title={`${offer.title[lang]} · ${t.brand.name}`}
+  description={offer.summary[lang]}
+  alternate={offerPath(other, offer.slug[other])}
+  current={section}
+>
+  <PageHero photo={offer.photo.name} alt={offer.photo.alt[lang]} eyebrow={offer.place[lang]} title={offer.title[lang]} text={offer.summary[lang]}>
+    <nav class="crumbs" aria-label={t.offer.breadcrumb} slot="before">
+      <a href={pages.home[lang]}>{t.nav.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={pages[section][lang]}>{t.nav[section]}</a>
+    </nav>
+    <dl class="facts">
+      <div>
+        <dt>{t.offer.facts.duration}</dt>
+        <dd>{t.common.days(offer.days)} · {t.common.nights(offer.nights)}</dd>
+      </div>
+      <div>
+        <dt>{t.offer.facts.hotel}</dt>
+        <dd>{offer.hotel[lang]}</dd>
+      </div>
+      <div>
+        <dt>{t.offer.facts.meals}</dt>
+        <dd>{offer.meals[lang]}</dd>
+      </div>
+      <div>
+        <dt>{t.common.from}</dt>
+        <dd>{formatPrice(lang, offer.price)}</dd>
+      </div>
+    </dl>
+  </PageHero>
+
+  <div class="v-container detail">
+    <div class="detail__main">
+      <section class="overview" aria-labelledby="highlights-title" data-appear>
+        <div>
+          <h2 class="detail__title" id="highlights-title">{t.offer.highlights}</h2>
+          <ul class="highlights">
+            {
+              offer.highlights[lang].map((highlight) => (
+                <li>
+                  <StarIcon name="check" />
+                  {highlight}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <Arch class="overview__arch" photo={offer.scene.name} alt={offer.scene.alt[lang]} sizes="(min-width: 64rem) 16rem, 60vw" />
+      </section>
+
+      <section aria-labelledby="program-title" data-appear>
+        <h2 class="detail__title" id="program-title">{t.offer.program}</h2>
+        <ol class="program">
+          {
+            offer.program[lang].map((step) => (
+              <li class="program__step">
+                <p class="program__day">{t.offer.day(step.from, step.to)}</p>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="inclusions" data-appear>
+        <div>
+          <h2 class="detail__title">{t.offer.included}</h2>
+          <ul class="inclusions__list">
+            {
+              offer.included[lang].map((item) => (
+                <li>
+                  <DemoIcon name="check" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h2 class="detail__title">{t.offer.excluded}</h2>
+          <ul class="inclusions__list inclusions__list--out">
+            {
+              offer.excluded[lang].map((item) => (
+                <li>
+                  <DemoIcon name="minus" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="board v-dark" aria-labelledby="board-title" data-board data-appear>
+        <div class="board__head">
+          <h2 class="board__title" id="board-title">{t.offer.board.title}</h2>
+          <p class="board__destination">
+            <span>{t.offer.board.destination}</span>
+            <strong>{offer.destination.code}</strong>
+            {offer.destination.city[lang]}
+          </p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t.offer.board.columns.date}</th>
+              <th scope="col">{t.offer.board.columns.from}</th>
+              <th scope="col">{t.offer.board.columns.seats}</th>
+              <th scope="col">{t.offer.board.columns.status}</th>
+              <td></td>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              departures.map((departure, index) => {
+                const low = departure.seats <= LOW_SEATS;
+                return (
+                  <tr>
+                    <td data-label={t.offer.board.columns.date}>
+                      <span class="board__code" data-flap data-date={departure.date} data-format="short">
+                        {formatShortDate(lang, departure.date)}
+                      </span>
+                    </td>
+                    <td data-label={t.offer.board.columns.from}>
+                      <span class="board__code" data-flap>{airports[departure.city]}</span>
+                      <span class="board__city">{t.common.cities[departure.city]}</span>
+                    </td>
+                    <td data-label={t.offer.board.columns.seats}>
+                      <span class="board__code" data-flap>{String(departure.seats).padStart(2, '0')}</span>
+                    </td>
+                    <td data-label={t.offer.board.columns.status}>
+                      <span class:list={['board__status', { 'is-low': low }]}>
+                        {low ? t.offer.board.status.low : t.offer.board.status.open}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        class="board__pick"
+                        type="button"
+                        data-pick-departure={index}
+                        aria-label={`${t.offer.pick} · ${formatDate(lang, departure.date)}`}
+                      >
+                        {t.offer.pick}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <aside class="booking" id="booking" aria-labelledby="booking-title">
+      <h2 class="booking__title" id="booking-title">{t.booking.title}</h2>
+
+      <div class="booking__body" data-booking-form-wrap>
+        <ol class="booking__progress" aria-hidden="true">
+          {t.booking.steps.map((step, index) => <li data-progress-step={index}>{step}</li>)}
+        </ol>
+        <p class="v-visually-hidden" aria-live="polite" data-step-status></p>
+
+        <form
+          class="booking__form"
+          action="#booking"
+          data-booking
+          data-config={JSON.stringify(bookingConfig)}
+          data-departures={JSON.stringify(departures)}
+          data-step-of={JSON.stringify(stepLabels)}
+        >
+          <fieldset class="booking__step" data-step="0">
+            <legend class="booking__legend">{t.booking.chooseDeparture}</legend>
+            <div class="departures">
+              {
+                departures.map((departure, index) => (
+                  <label class="departure">
+                    <input type="radio" name="departure" value={index} required checked={index === 0} />
+                    <span class="departure__box">
+                      <span class="departure__date" data-date={departure.date}>
+                        {formatDate(lang, departure.date)}
+                      </span>
+                      <span class="departure__meta">
+                        {t.common.cities[departure.city]} ·{' '}
+                        <span class:list={{ 'is-low': departure.seats <= LOW_SEATS }}>{t.common.seatsLeft(departure.seats)}</span>
+                      </span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="booking__step" data-step="1">
+            <legend class="booking__legend">{t.booking.travellers}</legend>
+            <div class="counter">
+              <label for="adults">
+                {t.booking.adults}
+                <small>{t.booking.adultsHint}</small>
+              </label>
+              <div class="counter__control">
+                <button type="button" data-count-step="-1" data-for="adults" aria-label={`${t.booking.decrease} · ${t.booking.adults}`}>
+                  <DemoIcon name="minus" />
+                </button>
+                <input class="counter__input" id="adults" name="adults" type="number" min="1" max="9" value="2" inputmode="numeric" />
+                <button type="button" data-count-step="1" data-for="adults" aria-label={`${t.booking.increase} · ${t.booking.adults}`}>
+                  <DemoIcon name="plus" />
+                </button>
+              </div>
+            </div>
+            <div class="counter">
+              <label for="children">
+                {t.booking.children}
+                <small>{t.booking.childrenHint}</small>
+              </label>
+              <div class="counter__control">
+                <button type="button" data-count-step="-1" data-for="children" aria-label={`${t.booking.decrease} · ${t.booking.children}`}>
+                  <DemoIcon name="minus" />
+                </button>
+                <input class="counter__input" id="children" name="children" type="number" min="0" max="6" value="0" inputmode="numeric" />
+                <button type="button" data-count-step="1" data-for="children" aria-label={`${t.booking.increase} · ${t.booking.children}`}>
+                  <DemoIcon name="plus" />
+                </button>
+              </div>
+            </div>
+
+            <p class="booking__sublegend">{t.booking.room}</p>
+            <div class="rooms">
+              {
+                rooms.map(([room, supplement]) => (
+                  <label class="v-pill">
+                    <input type="radio" name="room" value={room} checked={room === firstRoom} />
+                    <span>
+                      {t.booking.rooms[room]} · {supplement ? `+${formatPrice(lang, supplement)}` : t.booking.included}
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="booking__step" data-step="2">
+            <legend class="booking__legend">{t.booking.contact}</legend>
+            <div class="v-field">
+              <label class="v-label" for="booking-name">{t.booking.name}</label>
+              <input class="v-input" id="booking-name" name="name" autocomplete="name" required />
+            </div>
+            <div class="v-field">
+              <label class="v-label" for="booking-phone">{t.booking.phone}</label>
+              <input class="v-input" id="booking-phone" name="phone" type="tel" autocomplete="tel" minlength="9" required />
+            </div>
+            <div class="v-field">
+              <label class="v-label" for="booking-email">
+                {t.booking.email} <small>({t.booking.optional})</small>
+              </label>
+              <input class="v-input" id="booking-email" name="email" type="email" autocomplete="email" />
+            </div>
+            <div class="v-field">
+              <label class="v-label" for="booking-note">{t.booking.note}</label>
+              <textarea class="v-input" id="booking-note" name="note" rows="3"></textarea>
+            </div>
+          </fieldset>
+
+          <div class="summary">
+            <p class="summary__title">{t.booking.summary}</p>
+            <p class="summary__line" data-summary-departure></p>
+            <p class="summary__line" data-summary-travellers></p>
+            <p class="summary__total">
+              <span>{t.booking.total}</span>
+              <strong data-total>{formatPrice(lang, offer.price * 2)}</strong>
+            </p>
+            <p class="summary__note">{t.booking.estimateNote}</p>
+          </div>
+
+          <div class="booking__nav">
+            <button class="v-button v-button--outline" type="button" data-back>
+              <DemoIcon name="arrow-left" />
+              {t.booking.back}
+            </button>
+            <button class="v-button v-button--dark" type="button" data-next>
+              {t.booking.next}
+              <DemoIcon name="arrow" />
+            </button>
+            <button class="v-button v-button--primary" type="submit" data-submit>
+              {t.booking.submit}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="success" data-success hidden tabindex="-1">
+        <div class="ticket">
+          <p class="ticket__head">
+            <span>{t.brand.name}</span>
+            <span>{t.booking.ticket.title}</span>
+          </p>
+          <p class="ticket__route">
+            <span class="ticket__end">
+              <span class="ticket__code" data-ticket-from>{firstDeparture && airports[firstDeparture.city]}</span>
+              <span class="ticket__city" data-ticket-from-city>{firstDeparture && t.common.cities[firstDeparture.city]}</span>
+            </span>
+            <span class="ticket__flight" aria-hidden="true"><DemoIcon name="plane" /></span>
+            <span class="ticket__end ticket__end--arrival">
+              <span class="ticket__code">{offer.destination.code}</span>
+              <span class="ticket__city">{offer.destination.city[lang]}</span>
+            </span>
+          </p>
+          <dl class="ticket__details">
+            <div class="ticket__wide">
+              <dt>{t.booking.ticket.passenger}</dt>
+              <dd data-ticket-name></dd>
+            </div>
+            <div class="ticket__wide">
+              <dt>{t.booking.ticket.date}</dt>
+              <dd data-ticket-date></dd>
+            </div>
+            <div>
+              <dt>{t.booking.ticket.party}</dt>
+              <dd data-ticket-party></dd>
+            </div>
+            <div>
+              <dt>{t.booking.ticket.room}</dt>
+              <dd data-ticket-room></dd>
+            </div>
+            <div class="ticket__wide">
+              <dt>{t.booking.total}</dt>
+              <dd data-ticket-total></dd>
+            </div>
+          </dl>
+          <div class="ticket__stub">
+            <p>
+              <span>{t.booking.ticket.reference}</span>
+              <strong data-ticket-reference></strong>
+            </p>
+            <span class="ticket__barcode" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p class="success__title">{t.booking.successTitle}</p>
+        <p>{t.booking.successText}</p>
+        <p class="success__note">{t.booking.demoNote}</p>
+        <button class="v-button v-button--outline" type="button" data-restart>{t.booking.restart}</button>
+      </div>
+    </aside>
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="v-section related">
+        <div class="v-container">
+          <h2 class="v-h2 related__title">{t.offer.otherOffers}</h2>
+          <ul class:list={['related__grid', { 'related__grid--passes': offer.kind === 'trip' }]}>
+            {related.map((item) => (
+              <li>{item.kind === 'omra' ? <OmraCard offer={item} lang={lang} /> : <TripPass offer={item} lang={lang} />}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <ContactBand lang={lang} />
+
+  <div class="book-bar" data-book-bar>
+    <p class="book-bar__price">
+      <span>{t.common.from}</span>
+      <strong>{formatPrice(lang, offer.price)}</strong>
+    </p>
+    <a class="v-button v-button--primary" href="#booking">
+      {t.booking.cta}
+      <DemoIcon name="arrow" />
+    </a>
+  </div>
+</Layout>
+
+<script>
+  import { initBoard } from '../scripts/board';
+  import { initBookBar, initBooking } from '../scripts/booking';
+
+  initBooking();
+  initBookBar();
+  initBoard();
+</script>
+
+<style>
+  /* ---------- Opening ---------- */
+  .crumbs {
+    display: flex;
+    gap: 0.6rem;
+    font-size: var(--v-text-small);
+    color: var(--v-ink-soft);
+  }
+
+  .crumbs a:hover {
+    color: var(--v-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The key facts, printed like the fields of a ticket: two by two, with dashed separations. */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 34rem);
+    margin-top: 0.5rem;
+    border: 1px dashed rgb(15 50 55 / 0.3);
+    border-radius: 18px;
+  }
+
+  .facts div {
+    min-width: 0;
+    padding: 0.8rem 1.15rem;
+  }
+
+  .facts div:nth-child(even) {
+    border-left: 1px dashed rgb(15 50 55 / 0.3);
+  }
+
+  .facts div:nth-child(n + 3) {
+    border-top: 1px dashed rgb(15 50 55 / 0.3);
+  }
+
+  .facts dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-ink-soft);
+  }
+
+  .facts dd {
+    font-weight: 600;
+  }
+
+  /* ---------- Detail: content and booking side by side ---------- */
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    align-items: start;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-bottom: var(--v-section);
+  }
+
+  .detail__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .detail__title {
+    margin-bottom: 1.6rem;
+    font-family: var(--v-serif);
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .overview :global(.overview__arch) {
+    height: 21rem;
+  }
+
+  .highlights {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .highlights li {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  /* The programme follows a dotted path, one diamond per stage. */
+  .program {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding-left: 2.25rem;
+  }
+
+  .program::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    left: calc(0.5rem - 1px);
+    border-left: 2px dotted rgb(15 50 55 / 0.3);
+  }
+
+  .program__step {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .program__step::before {
+    content: '';
+    position: absolute;
+    top: 0.35rem;
+    left: calc(-2.25rem + 0.5rem);
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--v-gold);
+    background: var(--v-bg);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .program__step:first-child::before,
+  .program__step:last-child::before {
+    background: var(--v-gold);
+  }
+
+  .program__day {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-gold);
+  }
+
+  .program__step h3 {
+    font-family: var(--v-serif);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .program__step p:last-child {
+    color: var(--v-ink-soft);
+  }
+
+  .inclusions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+    border-radius: var(--v-radius-lg);
+    background: var(--v-sand);
+  }
+
+  .inclusions .detail__title {
+    font-size: 1.75rem;
+  }
+
+  .inclusions__list {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .inclusions__list li {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .inclusions__list :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--v-success);
+  }
+
+  .inclusions__list--out li,
+  .inclusions__list--out :global(svg) {
+    color: var(--v-ink-soft);
+  }
+
+  /* ---------- Departures board, like the screens of an airport ---------- */
+  .board {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--v-radius-lg);
+  }
+
+  .board__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .board__title {
+    font-family: var(--v-serif);
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .board__destination {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: var(--v-text-small);
+    color: var(--v-on-dark-soft);
+  }
+
+  .board__destination span {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-gold-light);
+  }
+
+  .board__destination strong {
+    font-size: 1.125rem;
+    letter-spacing: 0.06em;
+    color: var(--v-on-dark);
+  }
+
+  .board table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  /* Column widths for the fixed layout: the flicker of the letters never moves the table. */
+  .board th:nth-child(1) {
+    width: 21%;
+  }
+
+  .board th:nth-child(2) {
+    width: 19%;
+  }
+
+  .board th:nth-child(3) {
+    width: 14%;
+  }
+
+  .board th:nth-child(4) {
+    width: 27%;
+  }
+
+  .board th {
+    padding: 0 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--v-line-dark);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--v-gold-light);
+  }
+
+  .board td {
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid var(--v-line-dark);
+    vertical-align: middle;
+  }
+
+  .board tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .board__code {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .board__city {
+    font-size: 0.75rem;
+    color: var(--v-on-dark-soft);
+  }
+
+  .board__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--v-text-small);
+    font-weight: 500;
+  }
+
+  .board__status::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: #67c08f;
+  }
+
+  .board__status.is-low {
+    color: var(--v-gold-light);
+  }
+
+  .board__status.is-low::before {
+    background: var(--v-accent);
+    animation: board-blink 1.6s ease-in-out infinite;
+  }
+
+  @keyframes board-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .board__pick {
+    min-height: 2.5rem;
+    padding: 0.45rem 1.05rem;
+    border: 1px solid var(--v-line-dark);
+    border-radius: 999px;
+    background: transparent;
+    font-size: var(--v-text-small);
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .board__pick:hover {
+    border-color: var(--v-accent);
+    background: var(--v-accent);
+    color: var(--v-ink);
+  }
+
+  .board td:last-child {
+    text-align: right;
+  }
+
+  /* ---------- Booking ---------- */
+  .booking {
+    position: sticky;
+    top: 6rem;
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    border-radius: var(--v-radius-lg);
+    background: var(--v-surface);
+    box-shadow: var(--v-shadow), 0 0 0 1px var(--v-line);
+    scroll-margin-top: 6rem;
+  }
+
+  .booking__title {
+    font-family: var(--v-serif);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .booking__body {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .booking__progress {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--v-ink-soft);
+  }
+
+  .booking__progress li {
+    padding-top: 0.6rem;
+    border-top: 3px solid var(--v-line);
+  }
+
+  .booking__progress li:global(.is-done) {
+    border-color: var(--v-accent);
+    color: var(--v-ink);
+  }
+
+  .booking__form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .booking__step {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .booking__legend {
+    margin-bottom: 0.25rem;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .booking__sublegend {
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+
+  .departures {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .departure {
+    position: relative;
+  }
+
+  .departure input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .departure__box {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--v-line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .departure__box:hover {
+    border-color: var(--v-ink);
+  }
+
+  .departure input:checked + .departure__box {
+    border-color: var(--v-ink);
+    background: rgb(227 153 74 / 0.12);
+    box-shadow: inset 0 0 0 1px var(--v-ink);
+  }
+
+  .departure input:focus-visible + .departure__box {
+    outline: 2px solid var(--v-accent-strong);
+    outline-offset: 2px;
+  }
+
+  .departure__date {
+    font-weight: 600;
+  }
+
+  .departure__meta {
+    font-size: var(--v-text-small);
+    color: var(--v-ink-soft);
+  }
+
+  .is-low {
+    font-weight: 600;
+    color: var(--v-alert);
+  }
+
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .counter label {
+    display: grid;
+    font-weight: 500;
+  }
+
+  .counter small {
+    font-size: 0.8125rem;
+    color: var(--v-ink-soft);
+  }
+
+  .counter__control {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .counter__control button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--v-line);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .counter__control button:hover {
+    border-color: var(--v-ink);
+  }
+
+  .counter__control :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .counter__input {
+    width: 2.75rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: transparent;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+    -moz-appearance: textfield;
+  }
+
+  .counter__input::-webkit-inner-spin-button,
+  .counter__input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .rooms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .summary {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--v-radius);
+    background: var(--v-bg);
+  }
+
+  .summary__title {
+    font-size: var(--v-text-small);
+    font-weight: 600;
+    color: var(--v-ink-soft);
+  }
+
+  .summary__line {
+    font-size: var(--v-text-small);
+  }
+
+  .summary__line:empty {
+    display: none;
+  }
+
+  .summary__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 0.4rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed rgb(15 50 55 / 0.25);
+    font-weight: 600;
+  }
+
+  .summary__total strong {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .summary__note {
+    font-size: 0.8125rem;
+    color: var(--v-ink-soft);
+  }
+
+  .booking__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .booking__nav > :global(*) {
+    flex: 1 1 auto;
+  }
+
+  /*
+    With the script running, the form becomes a three-step flow.
+    Without it, every field stays visible in one form.
+  */
+  :global(.demo-ready) .booking__progress {
+    display: grid;
+  }
+
+  :global(.demo-ready) .booking__step:not(:global(.is-current)) {
+    display: none;
+  }
+
+  /* ---------- After sending: the request, printed as a ticket ---------- */
+  .success {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .success:focus {
+    outline: none;
+  }
+
+  .ticket {
+    --notch: 0.8rem;
+    --stub: 5.25rem;
+    display: grid;
+    margin-bottom: 0.75rem;
+    border-radius: 20px;
+    background: var(--v-lattice-gold) center / 40px 40px, var(--v-night);
+    color: var(--v-on-dark);
+    -webkit-mask:
+      radial-gradient(circle at 0 calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+      radial-gradient(circle at 100% calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle at 0 calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+      radial-gradient(circle at 100% calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    mask-composite: intersect;
+    animation: v-rise 0.8s var(--v-ease) both;
+  }
+
+  .ticket__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.4rem 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-gold-light);
+  }
+
+  .ticket__route {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.4rem;
+  }
+
+  .ticket__end {
+    display: grid;
+  }
+
+  .ticket__end--arrival {
+    text-align: right;
+  }
+
+  .ticket__code {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .ticket__city {
+    font-size: 0.75rem;
+    color: var(--v-on-dark-soft);
+  }
+
+  .ticket__flight {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--v-accent);
+  }
+
+  .ticket__flight::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1.5px dotted var(--v-line-dark);
+  }
+
+  .ticket__flight :global(svg) {
+    position: relative;
+    width: 1.3rem;
+    height: 1.3rem;
+    transform: rotate(90deg);
+  }
+
+  .ticket__details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    padding: 0 1.4rem 1.25rem;
+  }
+
+  .ticket__wide {
+    grid-column: 1 / -1;
+  }
+
+  .ticket__details dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--v-on-dark-soft);
+  }
+
+  .ticket__details dd {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket__stub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--stub);
+    margin-inline: var(--notch);
+    padding-inline: calc(1.4rem - var(--notch));
+    border-top: 2px dashed var(--v-line-dark);
+  }
+
+  .ticket__stub p {
+    display: grid;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--v-on-dark-soft);
+  }
+
+  .ticket__stub strong {
+    font-size: 1.125rem;
+    letter-spacing: 0.08em;
+    color: var(--v-on-dark);
+  }
+
+  /* A decorative barcode: bars of uneven widths. */
+  .ticket__barcode {
+    width: 6.5rem;
+    height: 2.75rem;
+    flex: none;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--v-on-dark) 0 2px,
+      transparent 2px 4px,
+      var(--v-on-dark) 4px 5px,
+      transparent 5px 8px,
+      var(--v-on-dark) 8px 11px,
+      transparent 11px 12px,
+      var(--v-on-dark) 12px 13px,
+      transparent 13px 16px
+    );
+    opacity: 0.85;
+  }
+
+  .success__title {
+    font-family: var(--v-serif);
+    font-size: 2rem;
+    line-height: 1.05;
+  }
+
+  .success__note {
+    font-size: var(--v-text-small);
+    color: var(--v-ink-soft);
+  }
+
+  .success :global(.v-button) {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+
+  /* ---------- Related offers ---------- */
+  .related {
+    padding-top: 0;
+  }
+
+  .related__title {
+    margin-bottom: 2.5rem;
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    max-width: 54rem;
+  }
+
+  .related__grid li {
+    display: grid;
+  }
+
+  .related__grid--passes li {
+    filter: drop-shadow(0 1.25rem 1.75rem rgb(11 36 40 / 0.14));
+  }
+
+  /* ---------- Phones and tablets: the booking panel is far down, a bar leads to it ---------- */
+  .book-bar {
+    display: none;
+  }
+
+  @media (max-width: 64rem) {
+    .detail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .booking {
+      position: static;
+    }
+
+    .book-bar {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.6rem 0.6rem 0.6rem 1.25rem;
+      border-radius: 999px;
+      background: var(--v-night);
+      color: var(--v-on-dark);
+      box-shadow: var(--v-shadow);
+      transition:
+        opacity 0.3s ease,
+        transform 0.4s var(--v-ease);
+    }
+
+    .book-bar:global(.is-away) {
+      opacity: 0;
+      transform: translateY(150%);
+      pointer-events: none;
+    }
+
+    .book-bar__price {
+      display: grid;
+      line-height: 1.2;
+    }
+
+    .book-bar__price span {
+      font-size: 0.75rem;
+      color: var(--v-on-dark-soft);
+    }
+
+    .book-bar__price strong {
+      font-size: 1.125rem;
+    }
+
+    .book-bar :global(.v-button) {
+      min-height: 2.9rem;
+    }
+
+    /* Room under the footer, so the bar never hides its last line. */
+    :global(body) {
+      padding-bottom: 5rem;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .overview {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .overview :global(.overview__arch) {
+      display: none;
+    }
+
+    /* The board turns into one block per departure. */
+    .board thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .board table,
+    .board tbody,
+    .board tr,
+    .board td {
+      display: block;
+    }
+
+    .board tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 1rem;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--v-line-dark);
+    }
+
+    .board tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .board td {
+      padding: 0;
+      border: 0;
+    }
+
+    .board td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--v-gold-light);
+    }
+
+    .board td:last-child {
+      grid-column: 1 / -1;
+      text-align: left;
+    }
+
+    .board__pick {
+      width: 100%;
+    }
+
+    .inclusions,
+    .related__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

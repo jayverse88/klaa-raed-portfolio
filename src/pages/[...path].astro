@@ -1,0 +1,44 @@
+---
+/**
+ * One route file for every page in both languages.
+ * Addresses come from src/i18n/routes.ts; each page key renders its view.
+ */
+import type { GetStaticPaths } from 'astro';
+import About from '../views/About.astro';
+import Contact from '../views/Contact.astro';
+import Home from '../views/Home.astro';
+import PianoPiano from '../views/PianoPiano.astro';
+import Services from '../views/Services.astro';
+import Thanks from '../views/Thanks.astro';
+import Work from '../views/Work.astro';
+import { locales, routes, toPathParam, type Locale, type RouteKey } from '../i18n';
+
+export const getStaticPaths = (() =>
+  (Object.keys(routes) as RouteKey[]).flatMap((page) =>
+    locales.map((lang) => ({
+      params: { path: toPathParam(routes[page][lang]) },
+      props: { page, lang },
+    })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  page: RouteKey;
+  lang: Locale;
+}
+
+/* Adding a page to routes.ts without a view here is a type error. */
+const views = {
+  home: Home,
+  work: Work,
+  pianoPiano: PianoPiano,
+  services: Services,
+  about: About,
+  contact: Contact,
+  thanks: Thanks,
+} satisfies Record<RouteKey, unknown>;
+
+const { page, lang } = Astro.props;
+const View = views[page];
+---
+
+<View lang={lang} />

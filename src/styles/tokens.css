@@ -1,0 +1,44 @@
+/*
+  Design tokens: every color, size and timing used on the site lives here.
+  Change a value once and the whole site follows.
+*/
+:root {
+  color-scheme: light;
+
+  /* Colors: light stone background, near-black ink, one deep emerald accent used sparingly */
+  --color-bg: #ebeae6;
+  --color-surface: #f4f3ef;
+  --color-ink: #151515;
+  --color-ink-soft: #57564f;
+  --color-line: rgb(21 21 21 / 0.12);
+  --color-accent: #0b6b4e;
+  --color-accent-strong: #08533c;
+  --color-on-accent: #f4f3ef;
+  --color-night: #151515;
+  --color-on-night: #ebeae6;
+  --color-on-night-soft: #a3a29b;
+  --color-error: #a4332b;
+
+  /* Typography */
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --text-label: 0.75rem;
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --text-h2: clamp(2.25rem, 1.35rem + 3.7vw, 5rem);
+  --text-display: clamp(2.75rem, 1.3rem + 6.2vw, 7.5rem);
+
+  /* Layout */
+  --container: 88rem;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --section-space: clamp(5rem, 4rem + 6vw, 10rem);
+  --header-height: 4.5rem;
+  --radius: 6px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.18, 1);
+  --duration-fast: 0.25s;
+  --duration-slow: 0.9s;
+}

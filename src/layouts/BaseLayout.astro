@@ -1,0 +1,139 @@
+---
+import '../styles/global.css';
+import Curtain from '../components/Curtain.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Intro from '../components/Intro.astro';
+import { site } from '../data/site';
+import { getDictionary, locales, routes, type Locale, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** Short page name shown on the transition curtain. */
+  label: string;
+  /** Known pages get hreflang links and a language switch to their translation. */
+  page?: RouteKey;
+  /** Keeps the page out of search results, like the thank-you page. */
+  noindex?: boolean;
+}
+
+const { lang, title, description, label, page, noindex = false } = Astro.props;
+const t = getDictionary(lang);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
+/* The picture shown when a page is shared on WhatsApp, LinkedIn or Facebook (1200 × 630, in public/og/). */
+const ogImage = new URL(`/og/klaa-raed-${lang}.png`, Astro.site);
+
+/* On the home page, tells search engines who is behind the site and how to reach him. */
+const structuredData =
+  page === 'home'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ProfessionalService',
+        name: site.name,
+        description,
+        url: canonical.href,
+        image: ogImage.href,
+        email: site.email,
+        telephone: site.whatsapp.link.replace('https://wa.me/', '+'),
+        address: { '@type': 'PostalAddress', addressLocality: lang === 'fr' ? 'Alger' : 'Algiers', addressCountry: 'DZ' },
+        areaServed: lang === 'fr' ? 'Monde entier' : 'Worldwide',
+        knowsLanguage: ['fr', 'en', 'ar'],
+        sameAs: [site.github, site.linkedin],
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {
+      page &&
+        locales.map((locale) => (
+          <link rel="alternate" hreflang={locale} href={new URL(routes[page][locale], Astro.site)} />
+        ))
+    }
+    {page && <link rel="alternate" hreflang="x-default" href={new URL(routes[page].fr, Astro.site)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#ebeae6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Klaa Raéd" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} · ${t.home.title}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+    <script is:inline>
+      // Runs before the first paint so the curtain and the intro never flash.
+      (() => {
+        const root = document.documentElement;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let store = null;
+        try {
+          store = window.sessionStorage;
+        } catch {
+          store = null;
+        }
+        const fromCurtain = store?.getItem('kr:curtain') === '1';
+        store?.removeItem('kr:curtain');
+        if (reduceMotion) return;
+        if (fromCurtain) {
+          root.classList.add('is-arriving');
+        } else if (store && !store.getItem('kr:intro')) {
+          store.setItem('kr:intro', '1');
+          root.classList.add('is-intro');
+        }
+        root.classList.add('motion');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.a11y.skip}</a>
+    <Header lang={lang} page={page} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} page={page} />
+    <Curtain label={label} />
+    <Intro lang={lang} />
+    <script>
+      import { initApp } from '../scripts/main';
+
+      initApp();
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 110;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--color-ink);
+    color: var(--color-bg);
+    transform: translateY(-200%);
+    transition: transform var(--duration-fast) ease;
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+</style>

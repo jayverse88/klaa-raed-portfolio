@@ -1,0 +1,81 @@
+---
+/**
+ * A product in the spotlight: a round photo like a full moon, a warm halo that breathes,
+ * and a line of text slowly turning around it.
+ */
+import Photo from './Photo.astro';
+import type { PhotoName } from '../photos';
+
+interface Props {
+  photo: PhotoName;
+  alt: string;
+  /** The text that turns around the moon. */
+  ring: string;
+  sizes: string;
+  class?: string;
+  priority?: boolean;
+}
+
+const { photo, alt, ring, sizes, class: className, priority = false } = Astro.props;
+const id = `ring-${photo}`;
+---
+
+<div class:list={['moon', className]}>
+  <svg class="moon__ring" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><path id={id} d="M100 100m-92 0a92 92 0 1 1 184 0a92 92 0 1 1-184 0"></path></defs>
+    <text><textPath href={`#${id}`} textLength="574" lengthAdjust="spacing">{ring}</textPath></text>
+  </svg>
+  <Photo name={photo} alt={alt} sizes={sizes} class="moon__photo" priority={priority} />
+</div>
+
+<style>
+  .moon {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .moon::before {
+    content: '';
+    position: absolute;
+    inset: -18%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 190 100 / 0.32), rgb(255 160 60 / 0.09) 45%, transparent 68%);
+    animation: moon-breathe 5s ease-in-out infinite;
+  }
+
+  .moon :global(.moon__photo) {
+    position: relative;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px rgb(255 208 138 / 0.35),
+      0 30px 80px -20px #000;
+  }
+
+  .moon__ring {
+    position: absolute;
+    inset: -9%;
+    width: 118%;
+    height: 118%;
+    overflow: visible;
+    animation: moon-turn 48s linear infinite;
+  }
+
+  .moon__ring text {
+    fill: var(--w-ember);
+    font: 600 8.5px var(--w-font);
+  }
+
+  @keyframes moon-breathe {
+    50% {
+      transform: scale(1.06);
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes moon-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

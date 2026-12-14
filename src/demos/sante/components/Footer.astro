@@ -1,0 +1,191 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Hours from './Hours.astro';
+import Logo from './Logo.astro';
+import Sparkle from './Sparkle.astro';
+import { footer, nav, site } from '../content';
+import { pages } from '../routes';
+
+const links = [
+  { href: pages.home, text: nav.home },
+  { href: pages.care, text: nav.care },
+  { href: pages.practice, text: nav.practice },
+  { href: pages.contact, text: nav.contact },
+  { href: pages.booking, text: nav.book },
+];
+---
+
+<footer class="footer s-dark s-panel">
+  <Sparkle class="footer__star" />
+  <div class="s-container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href={pages.home} aria-label={`${site.name}, ${nav.home}`}>
+          <Logo name={site.name} kind={site.kind} light />
+        </a>
+        <p class="footer__meaning">{site.meaning}</p>
+      </div>
+
+      <nav class="footer__col" aria-labelledby="footer-links">
+        <h2 class="footer__title" id="footer-links">{footer.links}</h2>
+        <ul class="footer__links">
+          {
+            links.map((link) => (
+              <li>
+                <a href={link.href}>{link.text}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="footer__col">
+        <h2 class="footer__title">{footer.hours}</h2>
+        <Hours compact />
+      </div>
+
+      <div class="footer__col">
+        <h2 class="footer__title">{footer.contact}</h2>
+        <ul class="footer__contact">
+          <li>
+            <DemoIcon name="pin" />
+            {site.place}
+          </li>
+          <li>
+            <DemoIcon name="phone" />
+            <button type="button" data-demo-action>{site.phone}</button>
+          </li>
+          <li>
+            <DemoIcon name="mail" />
+            <button type="button" data-demo-action>{site.email}</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>{footer.text}</p>
+      <p>{footer.rights}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: var(--s-inset);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem) 2rem;
+  }
+
+  /* A large sparkle rises from the corner, very faint. */
+  .footer :global(.footer__star) {
+    position: absolute;
+    right: -6rem;
+    bottom: -7rem;
+    width: 24rem;
+    height: 24rem;
+    color: rgb(169 216 195 / 0.06);
+    pointer-events: none;
+  }
+
+  .footer__top {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 1.1fr 1.1fr;
+    gap: 2.5rem 3rem;
+  }
+
+  .footer__brand {
+    display: grid;
+    align-content: start;
+    gap: 1.4rem;
+  }
+
+  .footer__meaning {
+    max-width: 22ch;
+    font-family: var(--s-serif);
+    font-size: 1.5rem;
+    font-style: italic;
+    font-variation-settings: 'SOFT' 100;
+    line-height: 1.3;
+    color: var(--s-mint-strong);
+  }
+
+  .footer__title {
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--s-on-dark-soft);
+  }
+
+  .footer__links {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .footer__links a {
+    transition: color 0.2s ease;
+  }
+
+  .footer__links a:hover {
+    color: var(--s-sun);
+  }
+
+  .footer__contact {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .footer__contact li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .footer__contact :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--s-mint-strong);
+  }
+
+  .footer__contact button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    text-align: left;
+    transition: color 0.2s ease;
+  }
+
+  .footer__contact button:hover {
+    color: var(--s-sun);
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--s-line-dark);
+    font-size: var(--s-text-small);
+    color: var(--s-on-dark-soft);
+  }
+
+  @media (max-width: 64rem) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .footer__top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,421 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import Button from '../components/Button.astro';
+import CallToAction from '../components/CallToAction.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SplitWords from '../components/SplitWords.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { projects } from '../data/projects';
+import { site } from '../data/site';
+import { getDictionary, routes, type Locale } from '../i18n';
+import pianoPianoHome from '../assets/projects/piano-piano/home-desktop.webp';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const { home } = t;
+const { featured } = home;
+---
+
+<BaseLayout lang={lang} page="home" title={t.pages.home.title} description={t.pages.home.description} label={t.nav.home}>
+  <section class="hero">
+    <div class="container">
+      <p class="label load-fade" style="--order: 0">{home.eyebrow}</p>
+      <SplitWords as="h1" class="display hero__title load-words" text={home.title} />
+      <div class="hero__bottom">
+        <p class="lead load-fade" style="--order: 1">{home.lead}</p>
+        <div class="hero__actions load-fade" style="--order: 2">
+          <Button href={site.whatsapp.link} external icon="whatsapp">{home.ctaPrimary}</Button>
+          <Button href={routes.work[lang]} variant="ghost" data-label={t.nav.work}>{home.ctaSecondary}</Button>
+        </div>
+      </div>
+      <p class="hero__languages load-fade" style="--order: 3">{home.languages}</p>
+    </div>
+  </section>
+
+  <section class="featured" aria-labelledby="featured-title">
+    <div class="container">
+      <div class="featured__top" data-reveal>
+        <p class="label">{featured.label}</p>
+        <StatusBadge text={featured.status} status="live" />
+      </div>
+
+      <a class="featured__frame" href={routes.pianoPiano[lang]} data-zoom data-label={featured.name}>
+        <BrowserFrame
+          src={pianoPianoHome}
+          alt={featured.imageAlt}
+          address={projects.pianoPiano.domain}
+          sizes="(min-width: 88rem) 82rem, 92vw"
+        />
+      </a>
+
+      <div class="featured__meta">
+        <div class="featured__title">
+          <h2 id="featured-title" class="heading" data-reveal>{featured.name}</h2>
+          <p class="label" data-reveal>{featured.kind}</p>
+        </div>
+        <div class="featured__details">
+          <p data-reveal>{featured.text}</p>
+          <div class="featured__links" data-reveal>
+            <a class="link" href={routes.pianoPiano[lang]} data-label={featured.name}>
+              {featured.caseLink}
+              <Icon name="arrow" />
+            </a>
+            <a class="link" href={projects.pianoPiano.url} target="_blank" rel="noopener noreferrer">
+              {projects.pianoPiano.domain}
+              <Icon name="arrow-up-right" />
+              <span class="visually-hidden">{t.a11y.newTab}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SplitWords as="p" class="statement" text={home.statement} data-scrub-words />
+    </div>
+  </section>
+
+  <section class="services section" aria-labelledby="services-title">
+    <div class="container">
+      <SectionHeading label={home.servicesLabel} title={home.servicesTitle} id="services-title" />
+      <ul class="services__list">
+        {
+          t.services.map((service) => (
+            <li data-reveal>
+              <a class="services__item" href={routes.services[lang]} data-label={t.nav.services}>
+                <h3 class="services__name">{service.title}</h3>
+                <p class="services__short">{service.short}</p>
+                <Icon name="arrow" class="services__arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="link services__all" href={routes.services[lang]} data-label={t.nav.services} data-reveal>
+        {home.servicesLink}
+        <Icon name="arrow" />
+      </a>
+    </div>
+  </section>
+
+  <section class="method section" aria-labelledby="method-title">
+    <div class="container">
+      <SectionHeading label={home.methodLabel} title={home.methodTitle} id="method-title" />
+      <div class="method__progress" data-progress>
+        <span class="method__track" aria-hidden="true"><span class="method__fill" data-progress-fill></span></span>
+        <ol class="method__steps">
+          {
+            t.method.map((step, index) => (
+              <li class="method__step" data-step data-reveal>
+                <span class="method__number">{String(index + 1).padStart(2, '0')}</span>
+                <h3 class="method__title">{step.title}</h3>
+                <p class="method__text">{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <CallToAction lang={lang} />
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    padding-top: calc(var(--header-height) + clamp(4rem, 13vh, 9rem));
+    padding-bottom: clamp(3.5rem, 9vh, 6.5rem);
+  }
+
+  .hero__title {
+    max-width: 17ch;
+    margin-top: 1.75rem;
+  }
+
+  .hero__bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem 4rem;
+    margin-top: clamp(2.5rem, 6vh, 4.5rem);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__languages {
+    margin-top: clamp(2.5rem, 7vh, 4.5rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- Featured project ---------- */
+  .featured__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .featured__frame {
+    display: block;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .featured__meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .featured__title {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .featured__details {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    max-width: 48ch;
+    color: var(--color-ink-soft);
+  }
+
+  .featured__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .featured__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .featured__links :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  /* ---------- Services ---------- */
+  .services__list {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .services__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 1.5rem;
+    align-items: center;
+    gap: 1rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: clamp(1.25rem, 2.6vw, 2rem);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .services__item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--color-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.7s var(--ease-out);
+  }
+
+  .services__name {
+    font-size: var(--text-h3);
+    font-weight: 700;
+    font-stretch: 106%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .services__short {
+    color: var(--color-ink-soft);
+  }
+
+  .services__item :global(.services__arrow) {
+    width: 1.5rem;
+    height: 1.5rem;
+    opacity: 0;
+    transform: translateX(-0.5rem);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform 0.6s var(--ease-out);
+  }
+
+  .services__item:hover::after {
+    transform: scaleX(1);
+  }
+
+  .services__item:hover .services__name {
+    transform: translateX(0.75rem);
+  }
+
+  .services__item:hover :global(.services__arrow) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .services__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 2rem;
+    font-weight: 600;
+  }
+
+  .services__all :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  /* ---------- Method ---------- */
+  .method__progress {
+    position: relative;
+  }
+
+  .method__track {
+    position: absolute;
+    top: 0.45rem;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-line);
+  }
+
+  .method__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform-origin: left;
+  }
+
+  :global(.motion) .method__fill {
+    transform: scaleX(var(--progress, 0));
+  }
+
+  .method__steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .method__step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-top: 2.5rem;
+  }
+
+  .method__step::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-bg);
+    transition: background-color 0.4s ease;
+  }
+
+  .method__step:global(.is-active)::before {
+    background: var(--color-accent);
+  }
+
+  .method__number {
+    font-size: var(--text-label);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  .method__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .method__text {
+    color: var(--color-ink-soft);
+    font-size: 0.975rem;
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 56rem) {
+    .hero__bottom,
+    .featured__meta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services__item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+
+    .services__item :global(.services__arrow) {
+      display: none;
+    }
+
+    .method__track {
+      top: 0;
+      bottom: 0;
+      left: 0.45rem;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+
+    .method__fill {
+      transform-origin: top;
+    }
+
+    :global(.motion) .method__fill {
+      transform: scaleY(var(--progress, 0));
+    }
+
+    .method__steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      padding-left: 2.5rem;
+    }
+
+    .method__step {
+      padding-top: 0;
+    }
+
+    .method__step::before {
+      left: -2.5rem;
+      top: 0.15rem;
+    }
+  }
+</style>

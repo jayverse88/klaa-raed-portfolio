@@ -1,0 +1,725 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Layout from '../Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Stars from '../components/Stars.astro';
+import { basketTexts, checkoutTexts as t, meta } from '../content';
+import { countries, DEFAULT_COUNTRY, methods, type MethodId } from '../data/shipping';
+import { pages } from '../routes';
+
+const ids = Object.keys(methods) as MethodId[];
+---
+
+<Layout title={meta.checkout.title} description={meta.checkout.description}>
+  <PageHero eyebrow={t.title} title={t.heroTitle} compact />
+
+  <section class="w-container checkout" data-checkout>
+    <div class="checkout__main">
+      <ol class="progress" data-progress>
+        {
+          t.steps.map((step, index) => (
+            <li class="progress__step" data-progress-step={index + 1} aria-current={index === 0 ? 'step' : undefined}>
+              <span class="progress__dot">{index + 1}</span>
+              <span class="progress__name">{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <form class="step" data-step="1" novalidate>
+        <h2 class="step__title" tabindex="-1">{t.details.title}</h2>
+        <div class="step__grid">
+          <label class="w-field step__wide">
+            <span>{t.details.email}</span>
+            <input class="w-input" type="email" name="email" autocomplete="email" required data-error={t.errors.email} />
+            <small class="w-help">{t.details.emailHelp}</small>
+          </label>
+          <label class="w-field step__wide">
+            <span>{t.details.name}</span>
+            <input class="w-input" name="name" autocomplete="name" required data-error={t.errors.name} />
+          </label>
+          <label class="w-field step__wide">
+            <span>{t.details.address}</span>
+            <input class="w-input" name="address" autocomplete="street-address" required data-error={t.errors.address} />
+          </label>
+          <label class="w-field">
+            <span>{t.details.city}</span>
+            <input class="w-input" name="city" autocomplete="address-level2" required data-error={t.errors.city} />
+          </label>
+          <label class="w-field">
+            <span>{t.details.postcode}</span>
+            <input class="w-input" name="postcode" autocomplete="postal-code" required data-error={t.errors.postcode} />
+          </label>
+          <label class="w-field">
+            <span>{t.details.country}</span>
+            <select class="w-input" name="country" autocomplete="country" data-checkout-country>
+              {countries.map((country) => <option value={country.code} selected={country.code === DEFAULT_COUNTRY}>{country.name}</option>)}
+            </select>
+          </label>
+          <label class="w-field">
+            <span>{t.details.phone}</span>
+            <input class="w-input" type="tel" name="phone" autocomplete="tel" />
+            <small class="w-help">{t.details.phoneHelp}</small>
+          </label>
+          <label class="check step__wide">
+            <input type="checkbox" name="gift" data-gift />
+            <span>{t.details.gift}</span>
+          </label>
+          <label class="w-field step__wide" data-gift-message hidden>
+            <span>{t.details.message}</span>
+            <textarea class="w-input" name="message" rows="3" maxlength="240"></textarea>
+            <small class="w-help">{t.details.messageHelp}</small>
+          </label>
+        </div>
+        <div class="step__actions">
+          <button class="w-button w-button--amber" type="submit">
+            {t.next}
+            <DemoIcon name="arrow" />
+          </button>
+        </div>
+      </form>
+
+      <form class="step" data-step="2" hidden novalidate>
+        <h2 class="step__title" tabindex="-1">{t.delivery.title}</h2>
+        <p class="step__note">{t.delivery.leaves} <b data-leaves></b>.</p>
+        <fieldset class="methods">
+          <legend class="w-visually-hidden">{t.delivery.title}</legend>
+          {
+            ids.map((id, index) => (
+              <label class="method">
+                <input type="radio" name="method" value={id} checked={index === 0} />
+                <span class="method__body">
+                  <span class="method__name">{methods[id].name}</span>
+                  <span class="method__line">{methods[id].line}</span>
+                  <span class="method__when" data-method-when={id} />
+                  <span class="method__price" data-method-price={id} />
+                </span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <div class="step__actions">
+          <button class="w-button w-button--ghost" type="button" data-back>{t.back}</button>
+          <button class="w-button w-button--amber" type="submit">
+            {t.next}
+            <DemoIcon name="arrow" />
+          </button>
+        </div>
+      </form>
+
+      <form class="step" data-step="3" hidden novalidate>
+        <h2 class="step__title" tabindex="-1">{t.payment.title}</h2>
+        <div class="card" aria-hidden="true">
+          <span class="card__chip"></span>
+          <span class="card__label">{t.payment.cardName}</span>
+          <span class="card__number">4242 4242 4242 4242</span>
+          <span class="card__name" data-card-name></span>
+          <span class="card__date">12 / 30</span>
+        </div>
+        <div class="notice">
+          <p class="notice__title">{t.payment.demoTitle}</p>
+          <p>{t.payment.demoText}</p>
+          <p class="notice__secure">{t.payment.secure}</p>
+        </div>
+        <div class="step__actions">
+          <button class="w-button w-button--ghost" type="button" data-back>{t.back}</button>
+          <button class="w-button w-button--amber step__pay" type="submit" data-pay>
+            {t.payment.pay} <span data-pay-total></span>
+          </button>
+        </div>
+      </form>
+
+      <div class="empty" data-checkout-empty hidden>
+        <p>{t.errors.empty}</p>
+        <a class="w-button w-button--ghost" href={pages.shop}>{basketTexts.goShop}</a>
+      </div>
+
+      <div class="done" data-done hidden tabindex="-1">
+        <Stars count={30} seed={5} />
+        <p class="w-eyebrow">{t.done.eyebrow}</p>
+        <h2 class="w-title done__title" data-done-title data-template={t.done.title}></h2>
+        <p class="done__text" data-done-text data-template={t.done.text}></p>
+        <dl class="done__facts">
+          <div>
+            <dt>{t.done.number}</dt>
+            <dd data-done-number></dd>
+          </div>
+          <div>
+            <dt>{t.done.arrives}</dt>
+            <dd data-done-arrives></dd>
+          </div>
+          <div>
+            <dt>{t.done.to}</dt>
+            <dd data-done-address></dd>
+          </div>
+        </dl>
+        <ol class="timeline">
+          {t.done.timeline.map((stage, index) => <li class:list={{ 'is-done': index === 0 }}>{stage}</li>)}
+        </ol>
+        <p class="done__note">{t.done.note}</p>
+        <a class="w-button w-button--amber" href={pages.shop}>{t.done.again}</a>
+      </div>
+    </div>
+
+    <aside class="summary" aria-labelledby="summary-title" data-summary>
+      <h2 class="summary__title" id="summary-title">{t.summary.title}</h2>
+      <ul class="summary__lines" data-summary-lines></ul>
+      <dl class="summary__totals">
+        <div>
+          <dt>{basketTexts.subtotal}</dt>
+          <dd data-summary-subtotal></dd>
+        </div>
+        <div>
+          <dt>{t.summary.shipping} · <span data-summary-method></span></dt>
+          <dd data-summary-shipping></dd>
+        </div>
+        <div class="summary__total">
+          <dt>{t.summary.total}</dt>
+          <dd data-summary-total></dd>
+        </div>
+      </dl>
+      <p class="summary__duties">{t.summary.duties}</p>
+    </aside>
+  </section>
+</Layout>
+
+<script>
+  import { initCheckout } from '../scripts/checkout';
+
+  initCheckout();
+</script>
+
+<style>
+  .checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 1.5rem + 3vw, 5rem);
+    align-items: start;
+    padding-bottom: var(--w-section);
+  }
+
+  .checkout__main {
+    display: grid;
+    gap: 2.25rem;
+    min-width: 0;
+  }
+
+  /* Three steps, joined by a line that fills as the visitor moves on. */
+  .progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    counter-reset: step;
+  }
+
+  .progress__step {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    color: var(--w-mist);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .progress__step::before {
+    content: '';
+    position: absolute;
+    top: 1.05rem;
+    left: 2.3rem;
+    right: 0.4rem;
+    height: 1px;
+    background: var(--w-line-strong);
+  }
+
+  .progress__step:last-child::before {
+    display: none;
+  }
+
+  .progress__dot {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 50%;
+    font: 700 0.9rem/1 var(--w-display);
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .progress__step[aria-current='step'] {
+    color: var(--w-sand);
+  }
+
+  .progress__step[aria-current='step'] .progress__dot,
+  .progress__step:global(.is-done) .progress__dot {
+    border-color: var(--w-amber);
+    background: var(--w-amber);
+    color: var(--w-night);
+    box-shadow: 0 0 20px 2px var(--w-glow);
+  }
+
+  .progress__step:global(.is-done)::before {
+    background: var(--w-amber);
+  }
+
+  .step {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .step__title {
+    font: 700 clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem)/1.1 var(--w-display);
+    letter-spacing: -0.02em;
+  }
+
+  .step__title:focus {
+    outline: none;
+  }
+
+  .step__note {
+    color: var(--w-sand-soft);
+  }
+
+  .step__note b {
+    color: var(--w-ember);
+  }
+
+  .step__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+  }
+
+  .step__wide {
+    grid-column: 1 / -1;
+  }
+
+  .step textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--w-amber);
+  }
+
+  .step__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding-top: 0.5rem;
+  }
+
+  .step__actions .w-button--amber:only-child {
+    margin-left: auto;
+  }
+
+  .methods {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .method input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .method__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: var(--w-radius);
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .method input:checked + .method__body {
+    border-color: var(--w-amber);
+    background: rgb(243 164 58 / 0.1);
+    box-shadow: 0 0 30px -8px var(--w-glow);
+  }
+
+  .method input:focus-visible + .method__body {
+    outline: 2px solid var(--w-amber);
+    outline-offset: 3px;
+  }
+
+  .method__name {
+    font: 700 1.15rem/1.3 var(--w-display);
+  }
+
+  .method__line {
+    grid-column: 1;
+    color: var(--w-mist);
+    font-size: 0.875rem;
+  }
+
+  .method__when {
+    grid-column: 1;
+    color: var(--w-sand-soft);
+  }
+
+  .method__price {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--w-ember);
+    font: 700 1.15rem/1.3 var(--w-display);
+  }
+
+  /* The demo card: no real card is ever asked for. */
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 0.5rem;
+    width: min(100%, 22rem);
+    aspect-ratio: 1.586;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid rgb(255 208 138 / 0.35);
+    border-radius: 18px;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgb(243 164 58 / 0.4), transparent 55%),
+      linear-gradient(135deg, var(--w-dusk), var(--w-night-2) 60%, var(--w-deep));
+    box-shadow: 0 30px 60px -30px #000;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card__chip {
+    width: 2.6rem;
+    height: 1.9rem;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--w-ember), var(--w-amber));
+  }
+
+  .card__label {
+    justify-self: end;
+    color: var(--w-ember);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .card__number {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    font: 600 clamp(1rem, 0.8rem + 1vw, 1.3rem)/1 var(--w-display);
+    letter-spacing: 0.1em;
+  }
+
+  .card__name {
+    grid-row: 4;
+    min-height: 1.2em;
+    color: var(--w-sand-soft);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .card__date {
+    grid-row: 4;
+    color: var(--w-sand-soft);
+    font-size: 0.85rem;
+  }
+
+  .notice {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px dashed rgb(255 208 138 / 0.45);
+    border-radius: var(--w-radius);
+    color: var(--w-sand-soft);
+    font-size: 0.95rem;
+  }
+
+  .notice__title {
+    color: var(--w-ember);
+    font: 700 1.05rem/1.3 var(--w-display);
+  }
+
+  .notice__secure {
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  .step__pay {
+    min-width: 12rem;
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: 2rem;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-radius-lg);
+  }
+
+  /* The confirmation: a small night sky of its own. */
+  .done {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+    overflow: hidden;
+    padding: clamp(1.5rem, 1rem + 3vw, 3rem);
+    border: 1px solid rgb(255 208 138 / 0.3);
+    border-radius: var(--w-radius-lg);
+    background: radial-gradient(100% 80% at 100% 0%, rgb(243 164 58 / 0.18), transparent 60%), var(--w-night-2);
+    scroll-margin-top: 7rem;
+  }
+
+  .done:focus {
+    outline: none;
+  }
+
+  .done__title {
+    position: relative;
+    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  }
+
+  .done__text {
+    position: relative;
+    max-width: 34rem;
+    color: var(--w-sand-soft);
+  }
+
+  .done__facts {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    width: 100%;
+    margin: 0;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--w-line);
+  }
+
+  .done__facts dt {
+    color: var(--w-mist);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .done__facts dd {
+    margin: 0.25rem 0 0;
+    font-weight: 600;
+  }
+
+  .timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .timeline li {
+    position: relative;
+    padding-top: 1.6rem;
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    top: 0.3rem;
+    left: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 50%;
+    background: var(--w-night-2);
+  }
+
+  .timeline li::after {
+    content: '';
+    position: absolute;
+    top: 0.62rem;
+    left: 1rem;
+    right: 0.3rem;
+    height: 1px;
+    background: var(--w-line-strong);
+  }
+
+  .timeline li:last-child::after {
+    display: none;
+  }
+
+  .timeline li.is-done {
+    color: var(--w-sand);
+    font-weight: 600;
+  }
+
+  .timeline li.is-done::before {
+    border-color: var(--w-amber);
+    background: var(--w-amber);
+    box-shadow: 0 0 12px 2px var(--w-glow);
+  }
+
+  .done__note {
+    position: relative;
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  /* Order summary, always in view on large screens. */
+  .summary {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-radius-lg);
+    background: var(--w-panel);
+  }
+
+  .summary__title {
+    color: var(--w-ember);
+    font: 600 0.75rem/1.2 var(--w-font);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .summary__lines {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .summary__lines :global(li) {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    gap: 0.85rem;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+
+  .summary__lines :global(img) {
+    width: 3.25rem;
+    height: 4rem;
+    border-radius: 0.7rem 0.7rem 0.25rem 0.25rem;
+    object-fit: cover;
+    background: var(--w-night-2);
+  }
+
+  .summary__lines :global(b) {
+    display: block;
+    font: 700 0.95rem/1.25 var(--w-display);
+  }
+
+  .summary__lines :global(small) {
+    color: var(--w-mist);
+    font-size: 0.8rem;
+  }
+
+  .summary__lines :global(.summary__price) {
+    color: var(--w-ember);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .summary__totals {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--w-line);
+  }
+
+  .summary__totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--w-sand-soft);
+  }
+
+  .summary__totals dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary__total {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--w-line);
+  }
+
+  .summary__totals .summary__total {
+    color: var(--w-sand);
+    font: 700 1.3rem/1.3 var(--w-display);
+  }
+
+  .summary__duties {
+    color: var(--w-mist);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 56rem) {
+    .checkout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .summary {
+      position: static;
+      grid-row: 1;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .progress__name {
+      font-size: 0.8rem;
+    }
+
+    .step__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .step__actions .w-button {
+      flex: 1;
+    }
+
+    .done__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .timeline {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+
+    .timeline li {
+      padding: 0 0 0 1.6rem;
+    }
+
+    .timeline li::before {
+      top: 0.25rem;
+    }
+
+    .timeline li::after {
+      display: none;
+    }
+  }
+</style>

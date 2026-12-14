@@ -1,0 +1,13 @@
+---
+/** The four-point sparkle of Itri ("star" in Tamazight), used as the logo's dot and as a decoration. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12 2c.5 4.8 2.7 7.5 10 10-7.3 2.5-9.5 5.2-10 10-.5-4.8-2.7-7.5-10-10 7.3-2.5 9.5-5.2 10-10z" fill="currentColor"
+  ></path>
+</svg>

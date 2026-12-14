@@ -1,0 +1,71 @@
+---
+/** Section opening: eyebrow, title (words between asterisks get the smile), optional text and link. */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { richText } from '../text';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  link?: { href: string; text: string };
+  id?: string;
+  /** Centred, for sections without a side column. */
+  center?: boolean;
+}
+
+const { eyebrow, title, text, link, id, center = false } = Astro.props;
+---
+
+<div class:list={['section-head', { 'section-head--center': center }]} data-appear>
+  <div class="section-head__text">
+    <p class="s-eyebrow">{eyebrow}</p>
+    <h2 class="s-h2" id={id} set:html={richText(title)} />
+    {text && <p class="s-lead">{text}</p>}
+  </div>
+  {
+    link && (
+      <a class="s-link" href={link.href}>
+        {link.text}
+        <DemoIcon name="arrow" />
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .section-head__text {
+    display: grid;
+    justify-items: start;
+    gap: 1.1rem;
+  }
+
+  .section-head :global(.s-h2) {
+    max-width: 17ch;
+  }
+
+  .section-head--center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .section-head--center .section-head__text {
+    justify-items: center;
+  }
+
+  .section-head--center :global(.s-h2) {
+    max-width: 22ch;
+  }
+
+  .section-head--center :global(.s-lead) {
+    margin-inline: auto;
+  }
+</style>

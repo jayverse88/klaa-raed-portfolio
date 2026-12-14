@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CallToAction from '../components/CallToAction.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SplitWords from '../components/SplitWords.astro';
+import { getDictionary, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const page = t.servicesPage;
+---
+
+<BaseLayout
+  lang={lang}
+  page="services"
+  title={t.pages.services.title}
+  description={t.pages.services.description}
+  label={t.nav.services}
+>
+  <PageHero label={t.nav.services} title={page.title} lead={page.lead} />
+
+  <section class="offers-section">
+    <div class="container">
+      <ul class="offers">
+        {
+          t.services.map((service) => (
+            <li class="offer">
+              <SplitWords as="h2" class="offer__title" text={service.title} data-reveal-words />
+              <div class="offer__body">
+                <p class="offer__text" data-reveal>
+                  {service.text}
+                </p>
+                <ul class="offer__list dash-list" data-reveal>
+                  {service.includes.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section pricing">
+    <div class="container pricing__inner">
+      <SectionHeading label={page.pricingLabel} title={page.pricingTitle} />
+      <div class="side-text">
+        {page.pricingText.map((paragraph) => <p data-reveal>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <CallToAction lang={lang} />
+</BaseLayout>
+
+<style>
+  /* ---------- Services ---------- */
+  .offers-section {
+    padding-bottom: var(--section-space);
+  }
+
+  .offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .offer__title {
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.5rem);
+    font-weight: 740;
+    font-stretch: 106%;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .offer__body {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .offer__text {
+    max-width: 38ch;
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+
+  .offer__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 2rem;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- Pricing ---------- */
+  .pricing {
+    background: var(--color-surface);
+  }
+
+  /* Same two columns as the services above: title on the left, text on the right. */
+  .pricing__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: end;
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+  }
+
+  .pricing__inner :global(.section-heading) {
+    margin-bottom: 0;
+  }
+
+  .pricing__inner .side-text {
+    margin-left: 0;
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 56rem) {
+    .offer,
+    .pricing__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .offer__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

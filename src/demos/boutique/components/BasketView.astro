@@ -1,0 +1,281 @@
+---
+/**
+ * The content of the basket: lines, free delivery progress and totals.
+ * The page only holds the frame; the basket script fills it from what the visitor added,
+ * in every copy at once (the side drawer and the basket page).
+ */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { basketTexts as t, common } from '../content';
+import { pages } from '../routes';
+
+interface Props {
+  variant: 'drawer' | 'page';
+}
+
+const { variant } = Astro.props;
+---
+
+<div class:list={['basket', `basket--${variant}`]} data-basket-view>
+  <div class="basket__free" data-basket-free hidden>
+    <p data-basket-free-text></p>
+    <span class="basket__bar" aria-hidden="true"><i data-basket-free-bar></i></span>
+  </div>
+
+  <ul class="basket__lines" data-basket-lines></ul>
+
+  <div class="basket__empty" data-basket-empty>
+    <span class="basket__moon" aria-hidden="true"></span>
+    <p class="basket__empty-title">{t.empty}</p>
+    <p class="basket__empty-text">{t.emptyText}</p>
+    <a class="w-button w-button--ghost" href={pages.shop}>{t.goShop}</a>
+  </div>
+
+  <div class="basket__foot" data-basket-foot hidden>
+    <dl class="basket__totals">
+      <div>
+        <dt>{t.subtotal}</dt>
+        <dd data-basket-subtotal></dd>
+      </div>
+      <div>
+        <dt>{t.shipping} · <span data-basket-country></span></dt>
+        <dd data-basket-shipping></dd>
+      </div>
+      <div class="basket__total">
+        <dt>{t.total}</dt>
+        <dd data-basket-total></dd>
+      </div>
+    </dl>
+    <a class="w-button w-button--amber basket__checkout" href={pages.checkout}>
+      {t.checkout}
+      <DemoIcon name="arrow" />
+    </a>
+    {variant === 'drawer' && <a class="basket__more" href={pages.basket}>{t.viewBasket}</a>}
+  </div>
+
+  <template data-basket-line>
+    <li class="line">
+      <a class="line__pic" data-line-link tabindex="-1" aria-hidden="true"><img data-line-image alt="" width="160" height="200" /></a>
+      <div class="line__info">
+        <a class="line__name" data-line-link data-line-name></a>
+        <span class="line__size" data-line-size></span>
+        <div class="line__row">
+          <div class="w-stepper">
+            <button type="button" data-line-less aria-label={common.less}><DemoIcon name="minus" /></button>
+            <output data-line-quantity aria-live="polite"></output>
+            <button type="button" data-line-more aria-label={common.more}><DemoIcon name="plus" /></button>
+          </div>
+          <button class="line__remove" type="button" data-line-remove>{common.remove}</button>
+        </div>
+      </div>
+      <span class="line__price" data-line-price></span>
+    </li>
+  </template>
+</div>
+
+<style>
+  .basket {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  .basket__free {
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .basket__free p {
+    color: var(--w-sand-soft);
+  }
+
+  .basket__free :global(strong) {
+    color: var(--w-ember);
+  }
+
+  .basket__bar {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--w-line);
+  }
+
+  .basket__bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--w-amber), var(--w-ember));
+    box-shadow: 0 0 12px var(--w-glow);
+    transition: width 0.6s var(--w-ease);
+  }
+
+  .basket__lines {
+    display: grid;
+  }
+
+  .basket__lines:empty {
+    display: none;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: start;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--w-line);
+  }
+
+  .line:last-child {
+    border-bottom: 1px solid var(--w-line);
+  }
+
+  .line__pic {
+    overflow: hidden;
+    border-radius: 0.9rem 0.9rem 0.3rem 0.3rem;
+    background: var(--w-night-2);
+    aspect-ratio: 4 / 5;
+  }
+
+  .line__pic img:not([src]) {
+    visibility: hidden;
+  }
+
+  .line__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .line__info {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .line__name {
+    font: 700 1rem/1.25 var(--w-display);
+  }
+
+  .line__name:hover {
+    color: var(--w-ember);
+  }
+
+  .line__size {
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  .line__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.6rem;
+  }
+
+  .line__remove {
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--w-mist);
+    font-size: 0.85rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .line__remove:hover {
+    color: var(--w-sand);
+  }
+
+  .line__price {
+    color: var(--w-ember);
+    font: 700 1rem/1.25 var(--w-display);
+    white-space: nowrap;
+  }
+
+  .basket__empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    text-align: center;
+  }
+
+  .basket__moon {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--w-ember), var(--w-amber) 55%, #b86d16);
+    box-shadow: 0 0 60px 10px rgb(243 164 58 / 0.25);
+    -webkit-mask: radial-gradient(circle at 75% 30%, transparent 40%, #000 41%);
+    mask: radial-gradient(circle at 75% 30%, transparent 40%, #000 41%);
+  }
+
+  .basket__empty-title {
+    font: 700 1.35rem/1.2 var(--w-display);
+  }
+
+  .basket__empty-text {
+    max-width: 22rem;
+    margin-bottom: 0.75rem;
+    color: var(--w-mist);
+  }
+
+  .basket__foot {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .basket__totals {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .basket__totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--w-sand-soft);
+  }
+
+  .basket__totals dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .basket__total {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--w-line);
+  }
+
+  .basket__totals .basket__total {
+    color: var(--w-sand);
+    font: 700 1.25rem/1.3 var(--w-display);
+  }
+
+  .basket__checkout {
+    width: 100%;
+  }
+
+  .basket__more {
+    justify-self: center;
+    color: var(--w-mist);
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .basket__more:hover {
+    color: var(--w-sand);
+  }
+
+  /* While the basket is filled, its empty state hides (and the other way round). */
+  .basket:global(.is-filled) .basket__empty {
+    display: none;
+  }
+</style>

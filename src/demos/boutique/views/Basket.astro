@@ -1,0 +1,72 @@
+---
+import Layout from '../Layout.astro';
+import BasketView from '../components/BasketView.astro';
+import PageHero from '../components/PageHero.astro';
+import ShippingEstimator from '../components/ShippingEstimator.astro';
+import { basketTexts as t, meta, productPage } from '../content';
+import { pages } from '../routes';
+---
+
+<Layout title={meta.basket.title} description={meta.basket.description}>
+  <PageHero eyebrow={t.title} title={t.heroTitle} compact>
+    <a class="back" href={pages.shop}>{t.continue}</a>
+  </PageHero>
+
+  <section class="w-container page">
+    <div class="page__basket">
+      <BasketView variant="page" />
+    </div>
+    <aside class="page__delivery" aria-labelledby="delivery-title">
+      <h2 class="page__label" id="delivery-title">{productPage.delivery}</h2>
+      <ShippingEstimator compact />
+    </aside>
+  </section>
+</Layout>
+
+<style>
+  .back {
+    color: var(--w-mist);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .back:hover {
+    color: var(--w-sand);
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    gap: clamp(2rem, 1.5rem + 3vw, 5rem);
+    align-items: start;
+    padding-bottom: var(--w-section);
+  }
+
+  .page__delivery {
+    position: sticky;
+    top: 6.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-radius-lg);
+    background: var(--w-panel);
+  }
+
+  .page__label {
+    margin-bottom: 1rem;
+    color: var(--w-ember);
+    font: 600 0.75rem/1.2 var(--w-font);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 56rem) {
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page__delivery {
+      position: static;
+    }
+  }
+</style>

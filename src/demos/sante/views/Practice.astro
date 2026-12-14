@@ -1,0 +1,402 @@
+---
+import Layout from '../Layout.astro';
+import ContactBand from '../components/ContactBand.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Sparkle from '../components/Sparkle.astro';
+import { meta, practicePage } from '../content';
+import type { PhotoName } from '../photos';
+
+const { approach, gallery, hygiene, equipment, practical } = practicePage;
+
+const galleryItems: { name: PhotoName; alt: string; shape: string }[] = [
+  { name: 'waiting-room', alt: gallery.photos.waiting, shape: 'waiting' },
+  { name: 'room-orange', alt: gallery.photos.room, shape: 'room' },
+  { name: 'chair-orange', alt: gallery.photos.chair, shape: 'chair' },
+  { name: 'brushes', alt: gallery.photos.brushes, shape: 'brushes' },
+  { name: 'tools-tray', alt: gallery.photos.tools, shape: 'tools' },
+];
+---
+
+<Layout title={meta.practice.title} description={meta.practice.description} current="practice">
+  <PageHero
+    eyebrow={practicePage.eyebrow}
+    title={practicePage.title}
+    text={practicePage.text}
+    photo={{ name: 'room-white', alt: practicePage.imageAlt }}
+    layout="stacked"
+  />
+
+  <!-- ---------- Three promises ---------- -->
+  <section class="s-section approach" aria-labelledby="approach-title">
+    <div class="s-container">
+      <SectionHead eyebrow={approach.label} title={approach.title} id="approach-title" />
+      <ol class="approach__list">
+        {
+          approach.items.map((item, index) => (
+            <li data-appear style={`transition-delay: ${index * 90}ms`}>
+              <span class="approach__number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3 class="s-h3">{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ---------- Gallery ---------- -->
+  <section class="gallery" aria-labelledby="gallery-title">
+    <div class="s-container">
+      <SectionHead eyebrow={gallery.label} title={gallery.title} id="gallery-title" />
+      <div class="gallery__grid">
+        {
+          galleryItems.map((item, index) => (
+            <figure class={`s-frame gallery__item gallery__item--${item.shape}`} data-appear style={`transition-delay: ${index * 80}ms`}>
+              <Photo name={item.name} alt={item.alt} sizes="(min-width: 56rem) 40vw, 90vw" />
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Hygiene ---------- -->
+  <section class="s-section hygiene" aria-labelledby="hygiene-title">
+    <div class="s-container hygiene__inner">
+      <div class="s-frame hygiene__photo" data-appear>
+        <Photo name="tools-gloved" alt={hygiene.imageAlt} sizes="(min-width: 56rem) 38vw, 90vw" />
+      </div>
+      <div>
+        <SectionHead eyebrow={hygiene.label} title={hygiene.title} id="hygiene-title" />
+        <ol class="hygiene__steps">
+          {
+            hygiene.steps.map((step, index) => (
+              <li data-appear style={`transition-delay: ${index * 80}ms`}>
+                <span class="hygiene__number">{index + 1}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Equipment ---------- -->
+  <section class="equipment s-panel s-dark" aria-labelledby="equipment-title">
+    <div class="s-container">
+      <SectionHead eyebrow={equipment.label} title={equipment.title} id="equipment-title" />
+      <div class="s-frame equipment__photo" data-appear>
+        <Photo name="xray-panoramic" alt={equipment.imageAlt} sizes="(min-width: 76rem) 72rem, 94vw" />
+      </div>
+      <ul class="equipment__list">
+        {
+          equipment.items.map((item, index) => (
+            <li data-appear style={`transition-delay: ${index * 90}ms`}>
+              <Sparkle class="equipment__star" />
+              <h3 class="s-h3">{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ---------- Practical information ---------- -->
+  <section class="s-section practical" aria-labelledby="practical-title">
+    <div class="s-container">
+      <SectionHead eyebrow={practical.label} title={practical.title} id="practical-title" />
+      <dl class="practical__grid">
+        {
+          practical.items.map((item, index) => (
+            <div data-appear style={`transition-delay: ${index * 70}ms`}>
+              <dt>{item.title}</dt>
+              <dd>{item.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <ContactBand />
+</Layout>
+
+<style>
+  /* ---------- Three promises ---------- */
+  .approach__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .approach__list li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    overflow: hidden;
+    padding: 2rem 1.75rem 2.25rem;
+    border-radius: var(--s-radius-lg);
+    background: var(--s-surface);
+  }
+
+  .approach__number {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1.25rem;
+    border-radius: 50%;
+    background: var(--s-coral);
+    color: var(--s-forest);
+    font-family: var(--s-serif);
+    font-size: 1.35rem;
+    font-style: italic;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 500;
+  }
+
+  .approach__list p {
+    color: var(--s-ink-soft);
+  }
+
+  /* ---------- Gallery: capsules, a circle and two rounded frames ---------- */
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, clamp(12rem, 20vw, 17rem));
+    gap: 1rem;
+  }
+
+  .gallery__item {
+    margin: 0;
+  }
+
+  .gallery__item--waiting {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-radius: 999px;
+  }
+
+  .gallery__item--room {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+
+  .gallery__item--chair {
+    grid-column: 4;
+    grid-row: 1 / 3;
+    border-radius: 999px;
+  }
+
+  .gallery__item--brushes {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+    height: 100%;
+    aspect-ratio: 1;
+    max-width: 100%;
+    border-radius: 50%;
+  }
+
+  .gallery__item--tools {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  /* ---------- Hygiene ---------- */
+  .hygiene__inner {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 3rem clamp(3rem, 6vw, 6rem);
+  }
+
+  .hygiene__photo {
+    aspect-ratio: 4 / 4.6;
+    border-radius: 240px 240px var(--s-radius-lg) var(--s-radius-lg);
+  }
+
+  .hygiene__steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .hygiene__steps li {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    padding: 1.5rem;
+    border-radius: var(--s-radius);
+    background: var(--s-surface);
+  }
+
+  .hygiene__number {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--s-mint);
+    font-weight: 700;
+  }
+
+  .hygiene__steps h3 {
+    margin-bottom: 0.3rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .hygiene__steps p {
+    font-size: 0.9375rem;
+    color: var(--s-ink-soft);
+  }
+
+  /* ---------- Equipment ---------- */
+  .equipment {
+    padding-block: var(--s-section);
+  }
+
+  .equipment__photo {
+    aspect-ratio: 2.6 / 1;
+    border-radius: 999px;
+    background: #000;
+  }
+
+  .equipment__photo :global(.photo) {
+    opacity: 0.92;
+  }
+
+  .equipment__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .equipment__list li {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--s-line-dark);
+  }
+
+  .equipment :global(.equipment__star) {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: 0.4rem;
+    color: var(--s-sun);
+  }
+
+  .equipment__list p {
+    color: var(--s-on-dark-soft);
+  }
+
+  /* ---------- Practical information ---------- */
+  .practical__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .practical__grid div {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 1.6rem 1.5rem;
+    border-radius: var(--s-radius-lg);
+    background: var(--s-mint);
+  }
+
+  .practical__grid dt {
+    font-family: var(--s-serif);
+    font-size: 1.4rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 480;
+  }
+
+  .practical__grid dd {
+    margin: 0;
+    color: var(--s-ink-soft);
+  }
+
+  @media (max-width: 64rem) {
+    .practical__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hygiene__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hygiene__photo {
+      width: min(100%, 26rem);
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .approach__list,
+    .equipment__list {
+      grid-template-columns: 1fr;
+    }
+
+    .equipment__list {
+      gap: 1.75rem;
+    }
+
+    .equipment__photo {
+      aspect-ratio: 1.8 / 1;
+    }
+
+    /* Two columns: the capsules side by side, then the wide room, then the circle and the tray. */
+    .gallery__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
+      grid-auto-rows: auto;
+    }
+
+    .gallery__item--waiting,
+    .gallery__item--chair {
+      grid-column: auto;
+      grid-row: auto;
+      aspect-ratio: 1 / 1.6;
+    }
+
+    .gallery__item--room {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      order: 3;
+      aspect-ratio: 1.6 / 1;
+    }
+
+    .gallery__item--brushes,
+    .gallery__item--tools {
+      grid-column: auto;
+      grid-row: auto;
+      order: 4;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .hygiene__steps,
+    .practical__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

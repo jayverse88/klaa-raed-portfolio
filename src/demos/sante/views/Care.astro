@@ -1,0 +1,345 @@
+---
+import Layout from '../Layout.astro';
+import CareIcon from '../components/CareIcon.astro';
+import ContactBand from '../components/ContactBand.astro';
+import PageHero from '../components/PageHero.astro';
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { care } from '../data/care';
+import { carePage, common, meta, nav } from '../content';
+import { formatCarePrice, formatDuration } from '../format';
+import { bookingLink, pages } from '../routes';
+---
+
+<Layout title={meta.care.title} description={meta.care.description} current="care">
+  <PageHero eyebrow={carePage.eyebrow} title={carePage.title} text={carePage.text} photo={{ name: 'tools-red', alt: carePage.imageAlt }}>
+    <a class="s-button s-button--primary hero-book" href={pages.booking}>
+      {nav.book}
+      <DemoIcon name="arrow" />
+    </a>
+  </PageHero>
+
+  <section class="s-section treatments" aria-label={carePage.eyebrow}>
+    <div class="s-container treatments__inner">
+      <nav class="index" aria-labelledby="care-index">
+        <p class="index__title" id="care-index">{carePage.index}</p>
+        <ol class="index__list">
+          {
+            care.map((item) => (
+              <li>
+                <a href={`#${item.id}`} data-index-link={item.id} data-tint={item.id}>
+                  <CareIcon name={item.icon} />
+                  {item.name}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="treatments__list">
+        {
+          care.map((item) => (
+            <article class="treatment" data-tint={item.id} id={item.id} aria-labelledby={`${item.id}-title`} data-appear data-treatment>
+              <header class="treatment__head">
+                <span class="s-badge treatment__badge">
+                  <CareIcon name={item.icon} />
+                </span>
+                <div class="treatment__titles">
+                  <h2 class="s-h3" id={`${item.id}-title`}>
+                    {item.name}
+                  </h2>
+                  <p class="treatment__summary">{item.summary}</p>
+                </div>
+              </header>
+
+              <div class="treatment__body">
+                <div>
+                  <h3 class="treatment__label">{carePage.steps}</h3>
+                  <ol class="treatment__steps">
+                    {item.steps.map((step) => (
+                      <li>{step}</li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div class="treatment__side">
+                  <dl class="treatment__facts">
+                    <div>
+                      <dt>{common.duration}</dt>
+                      <dd>{formatDuration(item.duration)}</dd>
+                    </div>
+                    <div>
+                      <dt>{common.price}</dt>
+                      <dd>{formatCarePrice(item)}</dd>
+                    </div>
+                    {item.course && (
+                      <div>
+                        <dt>{common.course}</dt>
+                        <dd>{item.course}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <a class="s-button s-button--dark treatment__book" href={bookingLink({ care: item.id })}>
+                    {common.book}
+                    <DemoIcon name="arrow" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ContactBand />
+</Layout>
+
+<script>
+  import { initCareIndex } from '../scripts/care';
+
+  initCareIndex();
+</script>
+
+<style>
+  .hero-book {
+    margin-top: 0.5rem;
+    animation: s-rise 0.9s var(--s-ease) 0.24s both;
+  }
+
+  .treatments {
+    padding-top: clamp(1rem, 3vw, 2rem);
+  }
+
+  .treatments__inner {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    align-items: start;
+    gap: 3rem clamp(2.5rem, 5vw, 5rem);
+  }
+
+  /* ---------- The index follows the visitor down the page ---------- */
+  .index {
+    position: sticky;
+    top: 7rem;
+  }
+
+  .index__title {
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--s-ink-soft);
+  }
+
+  .index__list {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .index__list a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 14px;
+    font-weight: 600;
+    color: var(--s-ink-soft);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .index__list a :global(svg) {
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: none;
+    padding: 0.3rem;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--tint-strong);
+  }
+
+  .index__list a:hover {
+    color: var(--s-ink);
+  }
+
+  .index__list a:global(.is-current) {
+    background: var(--s-surface);
+    color: var(--s-ink);
+    box-shadow: 0 0.75rem 1.5rem -1.25rem rgb(14 42 37 / 0.4);
+  }
+
+  .index__list a:global(.is-current) :global(svg) {
+    color: var(--s-coral-strong);
+  }
+
+  /* ---------- One card per treatment ---------- */
+  .treatments__list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .treatment {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    border-radius: var(--s-radius-lg);
+    background: var(--s-surface);
+    scroll-margin-top: 7rem;
+  }
+
+  .treatment__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  /* The badge of each treatment wears its own colour, as on the home page. */
+  .treatment__badge {
+    width: 4.25rem;
+    height: 4.25rem;
+    background: var(--tint);
+    color: var(--tint-strong);
+  }
+
+  .treatment:hover .treatment__badge {
+    background: var(--tint-strong);
+    color: var(--s-surface);
+    transform: rotate(-8deg);
+  }
+
+  .treatment__titles {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.35rem;
+  }
+
+  .treatment__summary {
+    max-width: 52ch;
+    color: var(--s-ink-soft);
+  }
+
+  .treatment__body {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .treatment__side {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .treatment__label {
+    margin-bottom: 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--s-ink-soft);
+  }
+
+  .treatment__steps {
+    display: grid;
+    gap: 0.65rem;
+    counter-reset: step;
+  }
+
+  .treatment__steps li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    counter-increment: step;
+  }
+
+  .treatment__steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--s-mint);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    transform: translateY(-0.05rem);
+  }
+
+  .treatment__facts {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    margin: 0;
+    padding: 0.4rem 1.25rem;
+    border-radius: var(--s-radius);
+    background: var(--s-bg);
+  }
+
+  .treatment__facts div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    padding-block: 0.8rem;
+  }
+
+  .treatment__facts div + div {
+    border-top: 1px solid var(--s-line);
+  }
+
+  .treatment__facts dt {
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  .treatment__facts dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  @media (max-width: 64rem) {
+    .treatments__inner {
+      grid-template-columns: 1fr;
+    }
+
+    /* On narrow screens the index becomes a row of chips that scrolls sideways. */
+    .index {
+      position: static;
+    }
+
+    .index__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .index__list a {
+      padding: 0.45rem 0.9rem 0.45rem 0.6rem;
+      border: 1.5px solid var(--s-line);
+      border-radius: 999px;
+      background: var(--s-surface);
+      font-size: 0.9375rem;
+    }
+
+    .index__list a :global(svg) {
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .treatment__body {
+      grid-template-columns: 1fr;
+    }
+
+    .treatment__head {
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon, { type IconName } from './Icon.astro';
+import { getDictionary, getLang } from '../i18n';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: 'primary' | 'ghost';
+  size?: 'small';
+  icon?: IconName;
+  external?: boolean;
+}
+
+const { href, variant = 'primary', size, icon, external = false, class: className, ...rest } = Astro.props;
+const t = getDictionary(getLang(Astro.url));
+---
+
+<a
+  href={href}
+  class:list={['button', `button--${variant}`, size && `button--${size}`, className]}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  {...rest}
+>
+  {icon && <Icon name={icon} />}
+  <span><slot /></span>
+  {external && <span class="visually-hidden">{t.a11y.newTab}</span>}
+</a>

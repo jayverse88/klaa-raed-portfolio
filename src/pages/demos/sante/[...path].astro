@@ -1,0 +1,25 @@
+---
+/** Every page of the Itri demo, a fictional dental practice (French only). */
+import type { GetStaticPaths } from 'astro';
+import Booking from '../../../demos/sante/views/Booking.astro';
+import Care from '../../../demos/sante/views/Care.astro';
+import Contact from '../../../demos/sante/views/Contact.astro';
+import Home from '../../../demos/sante/views/Home.astro';
+import Practice from '../../../demos/sante/views/Practice.astro';
+import { pages, toPathParam, type PageKey } from '../../../demos/sante/routes';
+
+export const getStaticPaths = (() =>
+  (Object.keys(pages) as PageKey[]).map((page) => ({ params: { path: toPathParam(pages[page]) }, props: { page } }))) satisfies GetStaticPaths;
+
+interface Props {
+  page: PageKey;
+}
+
+const { page } = Astro.props;
+---
+
+{page === 'home' && <Home />}
+{page === 'care' && <Care />}
+{page === 'practice' && <Practice />}
+{page === 'booking' && <Booking />}
+{page === 'contact' && <Contact />}

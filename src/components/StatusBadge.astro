@@ -1,0 +1,42 @@
+---
+/** Project status: live (filled dot), done (ring) or upcoming (dashed ring). */
+interface Props {
+  text: string;
+  status: 'live' | 'done' | 'upcoming';
+  class?: string;
+}
+
+const { text, status, class: className } = Astro.props;
+---
+
+<p class:list={['status', `status--${status}`, className]}>
+  <span aria-hidden="true"></span>{text}
+</p>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font-size: var(--text-small);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status span {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-accent);
+  }
+
+  .status--live span {
+    background: var(--color-accent);
+    box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--color-accent) 15%, transparent);
+  }
+
+  .status--upcoming span {
+    border-style: dashed;
+    border-color: var(--color-ink-soft);
+  }
+</style>

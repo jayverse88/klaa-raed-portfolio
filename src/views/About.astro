@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CallToAction from '../components/CallToAction.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SplitWords from '../components/SplitWords.astro';
+import { tools, type ToolGroup } from '../data/tools';
+import { getDictionary, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const { about } = t;
+const groups = Object.keys(tools) as ToolGroup[];
+---
+
+<BaseLayout lang={lang} page="about" title={t.pages.about.title} description={t.pages.about.description} label={t.nav.about}>
+  <PageHero label={t.nav.about} title={about.title} lead={about.lead} />
+
+  <section class="section">
+    <div class="container">
+      <SplitWords as="p" class="statement" text={about.statement} data-scrub-words />
+    </div>
+  </section>
+
+  <section class="section commitments-section">
+    <div class="container">
+      <SectionHeading label={about.commitmentsLabel} title={about.commitmentsTitle} />
+      <ol class="commitments">
+        {
+          about.commitments.map((commitment, index) => (
+            <li class="commitment" data-reveal>
+              <span class="commitment__number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 class="commitment__title">{commitment.title}</h3>
+              <p class="commitment__text">{commitment.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading label={about.toolsLabel} title={about.toolsTitle} />
+      <div class="tools">
+        {
+          groups.map((group) => (
+            <div class="tools__group" data-reveal>
+              <h3 class="label">{about.toolGroups[group]}</h3>
+              <ul class="tools__list">
+                {tools[group].map((tool) => (
+                  <li>{tool}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section faq-section">
+    <div class="container faq">
+      <SectionHeading label={about.faqLabel} title={about.faqTitle} />
+      <div class="faq__list">
+        {
+          about.faq.map((item) => (
+            <details class="faq__item" data-reveal>
+              <summary class="faq__question">
+                {item.question}
+                <span class="faq__icon" aria-hidden="true" />
+              </summary>
+              <p class="faq__answer">{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CallToAction lang={lang} />
+</BaseLayout>
+
+<style>
+  /* ---------- Commitments ---------- */
+  .commitments-section {
+    padding-top: 0;
+  }
+
+  .commitment {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: clamp(1.5rem, 3vw, 2.25rem);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .commitment:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .commitment__number {
+    font-size: var(--text-label);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  .commitment__title {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+    font-weight: 700;
+    font-stretch: 104%;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .commitment__text {
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- Tools ---------- */
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .tools__group {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .tools__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tools__list li {
+    padding: 0.45em 0.9em;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    font-size: var(--text-small);
+    font-weight: 560;
+  }
+
+  /* ---------- Questions ---------- */
+  .faq-section {
+    background: var(--color-surface);
+  }
+
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+  }
+
+  .faq :global(.section-heading) {
+    position: sticky;
+    top: 6rem;
+    margin-bottom: 0;
+  }
+
+  .faq__item {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq__item:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .faq__question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A plus sign that turns into a minus when the answer is open. */
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--color-accent);
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .faq__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item[open] .faq__icon::after {
+    transform: rotate(0deg);
+  }
+
+  .faq__answer {
+    max-width: 52ch;
+    padding-bottom: 1.75rem;
+    color: var(--color-ink-soft);
+  }
+
+  .faq__item[open] .faq__answer {
+    animation: fade-up 0.6s var(--ease-out);
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 64rem) {
+    .tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .commitment {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .commitment__text {
+      grid-column: 2;
+    }
+
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq :global(.section-heading) {
+      position: static;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .tools {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

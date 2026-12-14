@@ -1,0 +1,224 @@
+---
+/**
+ * An Omra package: its photo in a tall arch, then the essentials and the price.
+ * The data attributes feed the filters of the Omra page; the [data-departure-*] parts are
+ * rewritten there to show the departure that matches the chosen month and city.
+ */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Arch from './Arch.astro';
+import Rating from './Rating.astro';
+import { formatDate, formatPrice } from '../../shared/format';
+import { getDictionary } from '../i18n';
+import { offerPath } from '../routes';
+import { LOW_SEATS, nextDeparture, type OmraOffer } from '../data/offers';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  offer: OmraOffer;
+  lang: Locale;
+}
+
+const { offer, lang } = Astro.props;
+const t = getDictionary(lang);
+const next = nextDeparture(offer);
+const months = [...new Set(offer.departures.map((departure) => departure.date.slice(0, 7)))];
+const cities = [...new Set(offer.departures.map((departure) => departure.city))];
+---
+
+<article
+  class:list={['omra-card', { 'omra-card--featured': offer.featured }]}
+  data-offer
+  data-months={months.join(' ')}
+  data-cities={cities.join(' ')}
+  data-price={offer.price}
+  data-days={offer.days}
+  data-next={next.date}
+  data-departures={JSON.stringify(offer.departures)}
+>
+  <Arch
+    class="omra-card__arch"
+    photo={offer.photo.name}
+    alt=""
+    sizes="(min-width: 64rem) 25rem, (min-width: 40rem) 45vw, 92vw"
+  >
+    {offer.featured && <span class="omra-card__badge">{t.common.featured}</span>}
+  </Arch>
+
+  <div class="omra-card__body">
+    <p class="omra-card__hotel">
+      <Rating count={offer.stars} />
+      {offer.hotel[lang]} · {offer.meals[lang]}
+    </p>
+    <h3 class="v-h3 omra-card__title">
+      <a href={offerPath(lang, offer.slug[lang])}>{offer.title[lang]}</a>
+    </h3>
+    <p class="omra-card__summary">{offer.summary[lang]}</p>
+
+    <p class="omra-card__departure">
+      <DemoIcon name="calendar" />
+      <span>
+        <span class="omra-card__label" data-departure-label>{t.common.nextDeparture}</span>{' '}
+        <span class="omra-card__date">
+          <span data-departure-date data-date={next.date}>{formatDate(lang, next.date)}</span>{' · '}
+          <span data-departure-city>{t.common.cities[next.city]}</span>
+        </span>
+      </span>
+      <span class="omra-card__seats" data-departure-seats hidden={next.seats > LOW_SEATS}>{t.common.lastSeats}</span>
+    </p>
+
+    <div class="omra-card__footer">
+      <p class="omra-card__price">
+        <span>{t.common.from}</span>
+        <strong>{formatPrice(lang, offer.price)}</strong>
+        <span>{t.common.perPerson} · {t.common.days(offer.days)}</span>
+      </p>
+      <span class="omra-card__arrow" aria-hidden="true"><DemoIcon name="arrow" /></span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .omra-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 1.6rem;
+  }
+
+  .omra-card :global(.omra-card__arch) {
+    aspect-ratio: 4 / 4.6;
+  }
+
+  .omra-card :global(.omra-card__arch) :global(.photo) {
+    transition: transform 1.1s var(--v-ease);
+  }
+
+  .omra-card:hover :global(.omra-card__arch) :global(.photo) {
+    transform: scale(1.05);
+  }
+
+  .omra-card__badge {
+    position: absolute;
+    left: 50%;
+    bottom: 1.1rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: var(--v-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .omra-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .omra-card__hotel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    font-size: var(--v-text-small);
+    font-weight: 500;
+    color: var(--v-ink-soft);
+  }
+
+  /* The title link covers the whole card, so a click anywhere opens the offer. */
+  .omra-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .omra-card__summary {
+    color: var(--v-ink-soft);
+  }
+
+  .omra-card__departure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-top: 0.3rem;
+    font-size: var(--v-text-small);
+  }
+
+  .omra-card__departure > :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--v-gold);
+  }
+
+  .omra-card__label {
+    color: var(--v-ink-soft);
+  }
+
+  .omra-card__date {
+    font-weight: 600;
+  }
+
+  .omra-card__seats {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: rgb(180 71 43 / 0.1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--v-alert);
+  }
+
+  /* Pushed to the bottom, so prices line up across a row of cards. */
+  .omra-card__footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    border-top: 1px dashed rgb(15 50 55 / 0.25);
+  }
+
+  .omra-card__price {
+    display: grid;
+    font-size: var(--v-text-small);
+    color: var(--v-ink-soft);
+    line-height: 1.35;
+  }
+
+  .omra-card__price strong {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--v-ink);
+  }
+
+  .omra-card__arrow {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--v-ink);
+    color: var(--v-on-dark);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      transform 0.45s var(--v-ease);
+  }
+
+  .omra-card__arrow :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .omra-card:hover .omra-card__arrow {
+    background: var(--v-accent);
+    color: var(--v-ink);
+    transform: rotate(-45deg);
+  }
+</style>

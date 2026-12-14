@@ -1,0 +1,32 @@
+---
+/** Hotel category as small eight-point stars. Decorative: the category is always written next to it. */
+interface Props {
+  count: number;
+}
+
+const { count } = Astro.props;
+---
+
+<span class="rating" aria-hidden="true">
+  {
+    Array.from({ length: count }, () => (
+      <svg viewBox="0 0 24 24">
+        <polygon points="12,1 15.22,4.22 19.78,4.22 19.78,8.78 23,12 19.78,15.22 19.78,19.78 15.22,19.78 12,23 8.78,19.78 4.22,19.78 4.22,15.22 1,12 4.22,8.78 4.22,4.22 8.78,4.22" />
+      </svg>
+    ))
+  }
+</span>
+
+<style>
+  .rating {
+    display: inline-flex;
+    gap: 0.2rem;
+    color: var(--v-gold);
+  }
+
+  .rating svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    fill: currentColor;
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+/** Closing band of most pages: talk to an advisor. The buttons only show a note in the demo. */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { emphasis } from '../../shared/emphasis';
+import { getDictionary } from '../i18n';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+---
+
+<section class="v-section">
+  <div class="v-container">
+    <div class="band v-dark" data-appear>
+      <svg class="band__arches" viewBox="0 0 300 400" aria-hidden="true">
+        <path d="M10 400V190.3A173.6 173.6 0 0 1 150 20A173.6 173.6 0 0 1 290 190.3V400"></path>
+        <path d="M40 400V193.8A136.4 136.4 0 0 1 150 60A136.4 136.4 0 0 1 260 193.8V400"></path>
+        <path d="M70 400V197.3A99.2 99.2 0 0 1 150 100A99.2 99.2 0 0 1 230 197.3V400"></path>
+      </svg>
+      <div class="band__text">
+        <h2 class="v-h2" set:html={emphasis(t.contactBand.title)} />
+        <p class="v-lead">{t.contactBand.text}</p>
+      </div>
+      <div class="band__actions">
+        <button class="v-button v-button--primary" type="button" data-demo-action>
+          <DemoIcon name="whatsapp" />
+          {t.contactBand.whatsapp}
+        </button>
+        <button class="v-button v-button--light" type="button" data-demo-action>
+          <DemoIcon name="phone" />
+          {t.contactBand.call}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem 3rem;
+    overflow: hidden;
+    padding: clamp(2.5rem, 6vw, 5rem);
+    border-radius: 32px;
+    isolation: isolate;
+  }
+
+  /* Three nested arches, like the mihrab of a mosque, drawn in thin gold lines. */
+  .band__arches {
+    position: absolute;
+    right: clamp(-6rem, -4vw, -2rem);
+    bottom: 0;
+    z-index: -1;
+    width: clamp(16rem, 32vw, 26rem);
+    height: auto;
+    fill: none;
+    stroke: var(--v-gold-light);
+    stroke-opacity: 0.35;
+    stroke-width: 1;
+  }
+
+  .band__arches path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .band__text {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .band__text :global(.v-h2) {
+    max-width: 13ch;
+  }
+
+  .band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 56rem) {
+    .band {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .band__arches {
+      opacity: 0.6;
+    }
+  }
+</style>

@@ -1,0 +1,654 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { emphasis } from '../../shared/emphasis';
+import Layout from '../Layout.astro';
+import Moon from '../components/Moon.astro';
+import Photo from '../components/Photo.astro';
+import ProductCard from '../components/ProductCard.astro';
+import RegionMap from '../components/RegionMap.astro';
+import ShippingEstimator from '../components/ShippingEstimator.astro';
+import Stars from '../components/Stars.astro';
+import { common, home, meta } from '../content';
+import { categories, featured, getProduct, products, regions } from '../data/products';
+import { count, formatPrice } from '../format';
+import { categoryLink, pages, productLink } from '../routes';
+
+const pick = getProduct('jujube-honey')!;
+const market = featured.map((slug) => getProduct(slug)!);
+const box = getProduct('evening-box')!;
+const boxParts = ['deglet-nour', 'jujube-honey', 'sahara-tea'].map((slug) => getProduct(slug)!.sizes[0]!.price);
+const boxValue = boxParts.reduce((sum, price) => sum + price, 0);
+const stalls = '(max-width: 40rem) 50vw, (max-width: 64rem) 50vw, 25vw';
+---
+
+<Layout title={meta.home.title} description={meta.home.description}>
+  <section class="hero" data-glow>
+    <Photo name="palms-gold" alt="" sizes="100vw" class="hero__photo" priority />
+    <div class="hero__tint" aria-hidden="true"></div>
+    <Stars count={70} class="hero__stars" />
+    <div class="w-glow" aria-hidden="true"></div>
+
+    <div class="w-container hero__inner">
+      <div class="hero__copy">
+        <p class="w-eyebrow">{home.hero.eyebrow}</p>
+        <h1 class="w-title w-h1 hero__title" set:html={emphasis(home.hero.title)} />
+        <p class="w-lead">{home.hero.text}</p>
+        <div class="hero__actions">
+          <a class="w-button w-button--amber" href={pages.shop}>
+            {home.hero.shop}
+            <DemoIcon name="arrow" />
+          </a>
+          <a class="w-button w-button--ghost" href={pages.story}>{home.hero.story}</a>
+        </div>
+      </div>
+
+      <a class="hero__pick" href={productLink(pick.slug)}>
+        <Moon
+          photo="honey-drip"
+          alt="Honey running from a wooden dipper"
+          ring={home.hero.ring}
+          sizes="(max-width: 64rem) 9rem, 19rem"
+          class="hero__moon"
+          priority
+        />
+        <span class="hero__pick-text">
+          <span class="hero__pick-label">{home.hero.pick}</span>
+          <span class="hero__pick-name">{pick.name}</span>
+          <span class="hero__pick-meta">
+            {regions[pick.region].name} · {pick.sizes[0]!.label} · <b>{formatPrice(pick.sizes[0]!.price)}</b>
+          </span>
+        </span>
+      </a>
+    </div>
+
+    <svg class="hero__palms" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 170V120c80-10 160-30 260-28 120 2 200 30 320 30s210-34 340-34 220 28 330 26c80-2 140-14 190-20v76z"></path>
+      <path d="M118 120c3-30 4-58 2-86h4c3 28 3 56-1 86z"></path>
+      <path d="M122 36c-14-12-34-14-50-6 16-1 30 3 40 11-16-2-32 4-40 16 14-8 30-9 42-5-8 6-14 16-14 28 6-12 14-20 22-24 4 8 6 18 4 30 6-12 6-24 2-32 12 0 24 6 32 16-4-14-16-22-28-24 12-4 26-4 38 2-8-10-22-14-36-12 8-10 20-14 34-14-16-8-34-4-46 10z"></path>
+      <path d="M1278 118c2-36 0-66-6-96h4c7 30 9 62 6 96z"></path>
+      <path d="M1274 24c-16-10-36-10-50 0 16-2 30 2 40 10-16 0-30 8-36 20 12-8 28-12 40-8-6 6-10 18-8 30 4-12 10-22 18-26 6 8 10 18 10 30 4-14 2-26-4-34 12-2 26 4 34 12-6-12-18-20-30-20 12-6 26-6 38-2-10-8-24-10-36-6 8-10 20-16 34-18-16-6-34 0-50 12z"></path>
+      <path d="M1352 126c1-22 0-40-4-58h3c5 18 6 38 4 58z"></path>
+      <path d="M1350 70c-10-6-22-6-32 0 10-1 18 1 24 6-10 0-18 5-22 12 8-5 16-7 24-5-4 4-6 11-5 18 3-7 6-13 11-16 4 5 6 11 6 18 2-8 1-15-2-20 8-1 15 2 20 7-4-7-11-12-18-12 7-4 15-4 23-1-6-5-14-6-22-4 5-6 12-10 21-11-10-4-21 0-28 8z"></path>
+    </svg>
+  </section>
+
+  <section class="w-section market" aria-labelledby="market-title">
+    <div class="w-container">
+      <div class="head" data-appear>
+        <h2 class="w-title w-h2" id="market-title" set:html={emphasis(home.market.title)} />
+        <div class="head__side">
+          <p>{home.market.text}</p>
+          <p class="market__hint">{home.market.hint}</p>
+        </div>
+      </div>
+      <ul class="market__stalls">
+        {
+          market.map((product) => (
+            <li data-appear>
+              <ProductCard product={product} sizes={stalls} />
+            </li>
+          ))
+        }
+      </ul>
+      <a class="w-button w-button--ghost market__all" href={pages.shop}>
+        {home.market.all}
+        <DemoIcon name="arrow" />
+      </a>
+    </div>
+  </section>
+
+  <section class="w-section pantry" aria-labelledby="pantry-title">
+    <div class="w-container">
+      <div class="head" data-appear>
+        <h2 class="w-title w-h2" id="pantry-title" set:html={emphasis(home.pantry.title)} />
+        <div class="head__side">
+          <p>{home.pantry.text}</p>
+        </div>
+      </div>
+      <ul class="pantry__shelves">
+        {
+          categories.map((category, index) => (
+            <li data-appear style={`transition-delay: ${index * 70}ms`}>
+              <a class="shelf" href={categoryLink(category.id)}>
+                <span class="shelf__moon">
+                  <Photo name={category.photo} alt="" sizes="(max-width: 40rem) 40vw, 14rem" />
+                </span>
+                <span class="shelf__name">{category.name}</span>
+                <span class="shelf__line">
+                  {category.line} · {count(products.filter((product) => product.category === category.id).length, home.pantry.products)}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="w-section box" aria-labelledby="box-title">
+    <div class="w-container box__inner">
+      <a class="box__pic" href={productLink(box.slug)} data-lamp tabindex="-1" aria-hidden="true">
+        <span class="box__lamp"></span>
+        <Photo name="evening-box" alt="" sizes="(max-width: 56rem) 100vw, 40vw" />
+      </a>
+      <div class="box__copy" data-appear>
+        <p class="w-eyebrow">{home.box.eyebrow}</p>
+        <h2 class="w-title w-h2" id="box-title" set:html={emphasis(home.box.title)} />
+        <p class="w-lead">{home.box.text}</p>
+        <ul class="box__contents">
+          {home.box.contents.map((line) => <li>{line}</li>)}
+        </ul>
+        <p class="box__price">
+          <b>{formatPrice(box.sizes[0]!.price)}</b>
+          <span>
+            {home.box.instead} <s>{formatPrice(boxValue)}</s>
+          </span>
+        </p>
+        <div class="box__actions">
+          <button class="w-button w-button--amber" type="button" data-add={box.slug} data-size="0">
+            <span data-add-label>{common.addToBasket}</span>
+          </button>
+          <a class="w-button w-button--ghost" href={productLink(box.slug)}>{home.box.see}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="w-section sky" aria-labelledby="sky-title">
+    <Stars count={60} seed={13} />
+    <div class="w-container sky__inner">
+      <div class="sky__copy" data-appear>
+        <p class="w-eyebrow">{home.map.eyebrow}</p>
+        <h2 class="w-title w-h2" id="sky-title" set:html={emphasis(home.map.title)} />
+        <p class="w-lead">{home.map.text}</p>
+        <a class="w-button w-button--ghost" href={pages.story}>{home.map.story}</a>
+      </div>
+      <div class="sky__map" data-appear>
+        <RegionMap label={home.map.label} />
+      </div>
+    </div>
+  </section>
+
+  <section class="w-section ship" aria-labelledby="ship-title">
+    <div class="w-container ship__inner">
+      <div class="ship__copy" data-appear>
+        <p class="w-eyebrow">{home.shipping.eyebrow}</p>
+        <h2 class="w-title w-h2" id="ship-title" set:html={emphasis(home.shipping.title)} />
+        <p class="w-lead">{home.shipping.text}</p>
+        <ul class="ship__promises">
+          {
+            home.shipping.promises.map((promise) => (
+              <li>
+                <b>{promise.title}</b>
+                <span>{promise.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="ship__tool" data-appear>
+        <ShippingEstimator />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Hero: the palm grove at dusk, the lantern and tonight's pick. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: max(44rem, 100svh);
+    overflow: hidden;
+  }
+
+  .hero :global(.hero__photo) {
+    position: absolute;
+    inset: 0;
+    z-index: -4;
+    filter: saturate(0.85) brightness(0.72);
+    animation: hero-drift 30s ease-in-out infinite alternate;
+  }
+
+  @keyframes hero-drift {
+    from {
+      transform: scale(1.04);
+    }
+
+    to {
+      transform: scale(1.12) translate(-1%, -1%);
+    }
+  }
+
+  .hero__tint {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background:
+      linear-gradient(180deg, rgb(9 13 34 / 0.8) 0%, rgb(16 22 58 / 0.42) 38%, rgb(9 13 34 / 0.82) 78%, var(--w-night) 100%),
+      linear-gradient(90deg, rgb(9 13 34 / 0.72), transparent 62%);
+  }
+
+  .hero :global(.hero__stars) {
+    z-index: -2;
+    bottom: 45%;
+  }
+
+  .hero .w-glow {
+    z-index: -1;
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 3rem;
+    align-items: end;
+    padding-block: 9rem 7rem;
+  }
+
+  .hero__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.6rem;
+  }
+
+  .hero__title {
+    max-width: 12ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
+  }
+
+  .hero__pick {
+    justify-self: end;
+    display: grid;
+    justify-items: center;
+    gap: 1.4rem;
+    text-align: center;
+  }
+
+  .hero__pick :global(.hero__moon) {
+    width: clamp(14rem, 21vw, 19rem);
+  }
+
+  .hero__pick-text {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .hero__pick-label {
+    color: var(--w-ember);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .hero__pick-name {
+    font: 700 1.25rem/1.2 var(--w-display);
+    transition: color 0.2s ease;
+  }
+
+  .hero__pick:hover .hero__pick-name {
+    color: var(--w-ember);
+  }
+
+  .hero__pick-meta {
+    color: var(--w-mist);
+    font-size: 0.875rem;
+  }
+
+  .hero__pick-meta b {
+    color: var(--w-ember);
+  }
+
+  .hero__palms {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    z-index: -1;
+    width: 100%;
+    height: auto;
+    fill: var(--w-night);
+    pointer-events: none;
+  }
+
+  /* Section heads: title on the left, a short text on the right. */
+  .head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .head__side {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 24rem;
+    color: var(--w-mist);
+  }
+
+  /* Tonight's market. */
+  .market__hint {
+    display: none;
+    color: var(--w-ember);
+    font-size: 0.875rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .market__hint {
+      display: block;
+    }
+  }
+
+  .market__stalls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem 1.4rem;
+  }
+
+  .market__all {
+    margin-top: 3rem;
+  }
+
+  /* Browse the pantry: five round shelves. */
+  .pantry {
+    padding-top: 0;
+  }
+
+  .pantry__shelves {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+  }
+
+  .shelf {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    text-align: center;
+  }
+
+  .shelf__moon {
+    position: relative;
+    width: min(100%, 13rem);
+    aspect-ratio: 1;
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px var(--w-line-strong),
+      0 0 0 0 rgb(243 164 58 / 0);
+    transition: box-shadow 0.4s var(--w-ease);
+  }
+
+  .shelf__moon :global(img) {
+    filter: brightness(0.75);
+    transition:
+      filter 0.4s ease,
+      transform 0.7s var(--w-ease);
+  }
+
+  .shelf:hover .shelf__moon {
+    box-shadow:
+      0 0 0 1px var(--w-amber),
+      0 0 50px 4px rgb(243 164 58 / 0.3);
+  }
+
+  .shelf:hover .shelf__moon :global(img) {
+    filter: brightness(1);
+    transform: scale(1.06);
+  }
+
+  .shelf__name {
+    font: 700 1.1rem/1.2 var(--w-display);
+  }
+
+  .shelf__line {
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  /* The evening box. */
+  .box {
+    background: linear-gradient(180deg, var(--w-night), var(--w-night-2) 50%, var(--w-night));
+  }
+
+  .box__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 2rem + 4vw, 6rem);
+    align-items: center;
+  }
+
+  .box__pic {
+    --lit: 0;
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 999px 999px var(--w-radius) var(--w-radius);
+  }
+
+  .box__pic :global(img) {
+    filter: brightness(calc(0.6 + var(--lit) * 0.45));
+    transition: filter 0.35s ease;
+  }
+
+  .box__lamp {
+    position: absolute;
+    z-index: 1;
+    top: 9%;
+    left: 50%;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    translate: -50% 0;
+    background: var(--w-ember);
+    box-shadow: 0 0 calc(10px + var(--lit) * 30px) calc(4px + var(--lit) * 10px) rgb(243 164 58 / 0.6);
+  }
+
+  .box__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+  }
+
+  .box__contents {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .box__contents li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .box__contents li::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--w-ember);
+    box-shadow: 0 0 10px 2px var(--w-glow);
+  }
+
+  .box__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+
+  .box__price b {
+    color: var(--w-ember);
+    font: 700 2.4rem/1 var(--w-display);
+  }
+
+  .box__price span {
+    color: var(--w-mist);
+  }
+
+  .box__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  /* Six places, one sky. */
+  .sky {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(80% 60% at 60% 40%, var(--w-dusk), var(--w-night) 70%);
+  }
+
+  .sky__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .sky__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+  }
+
+  .sky__map {
+    max-width: 40rem;
+    justify-self: center;
+    width: 100%;
+  }
+
+  /* Worldwide delivery. */
+  .ship__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 2rem + 4vw, 6rem);
+    align-items: start;
+  }
+
+  .ship__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+  }
+
+  .ship__promises {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 0.5rem;
+  }
+
+  .ship__promises li {
+    display: grid;
+    gap: 0.2rem;
+    padding-left: 1.4rem;
+    border-left: 1px solid var(--w-line-strong);
+  }
+
+  .ship__promises b {
+    font: 700 1.05rem/1.3 var(--w-display);
+  }
+
+  .ship__promises span {
+    color: var(--w-mist);
+    font-size: 0.95rem;
+  }
+
+  .ship__tool {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-radius-lg);
+    background: var(--w-panel);
+  }
+
+  @media (max-width: 64rem) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
+      padding-block: 8rem 6rem;
+    }
+
+    .hero__pick {
+      justify-self: start;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.75rem;
+      text-align: left;
+    }
+
+    .hero__pick :global(.hero__moon) {
+      width: 8.5rem;
+    }
+
+    .market__stalls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pantry__shelves {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sky__inner,
+    .box__inner,
+    .ship__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .box__pic {
+      max-width: 30rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .hero__inner {
+      padding-block: 7.5rem 5rem;
+    }
+
+    .hero__pick {
+      gap: 1.25rem;
+    }
+
+    .hero__pick :global(.hero__moon) {
+      width: 6.5rem;
+    }
+
+    .head {
+      flex-direction: column;
+      align-items: start;
+    }
+
+    .market__stalls {
+      gap: 1.75rem 0.9rem;
+    }
+
+    .pantry__shelves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem 1rem;
+    }
+
+    .pantry__shelves li:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .pantry__shelves li:last-child .shelf__moon {
+      width: calc(50% - 0.5rem);
+    }
+
+    .box__price b {
+      font-size: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+/**
+ * The opening of an inner page: a night sky, an optional photo dimmed underneath,
+ * a small line, the title (words in asterisks are lit) and a short text.
+ */
+import { emphasis } from '../../shared/emphasis';
+import Photo from './Photo.astro';
+import Stars from './Stars.astro';
+import type { PhotoName } from '../photos';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  photo?: PhotoName;
+  /** Narrow heroes leave more room for the page (checkout, basket). */
+  compact?: boolean;
+}
+
+const { eyebrow, title, text, photo, compact = false } = Astro.props;
+---
+
+<section class:list={['hero', { 'hero--photo': photo, 'hero--compact': compact }]} data-glow>
+  {photo && <Photo name={photo} alt="" sizes="100vw" class="hero__photo" priority />}
+  <div class="hero__tint" aria-hidden="true"></div>
+  <Stars count={compact ? 30 : 50} seed={title.length} class="hero__stars" />
+  <div class="w-glow" aria-hidden="true"></div>
+  <div class="w-container hero__inner">
+    <p class="w-eyebrow">{eyebrow}</p>
+    <h1 class="w-title w-h1 hero__title" set:html={emphasis(title)} />
+    {text && <p class="w-lead hero__text">{text}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: calc(5rem + clamp(3.5rem, 2rem + 6vw, 7rem)) clamp(3rem, 2rem + 4vw, 5.5rem);
+    background: radial-gradient(90% 70% at 70% 0%, var(--w-dusk), var(--w-night) 70%);
+  }
+
+  .hero--compact {
+    padding-block: calc(5rem + clamp(2rem, 1.5rem + 3vw, 4rem)) clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .hero :global(.hero__photo) {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    filter: saturate(0.85) brightness(0.75);
+  }
+
+  .hero__tint {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(90deg, rgb(9 13 34 / 0.85), rgb(9 13 34 / 0.2) 75%);
+  }
+
+  .hero:not(.hero--photo) .hero__tint {
+    display: none;
+  }
+
+  .hero--photo::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 40%;
+    background: linear-gradient(transparent, var(--w-night));
+  }
+
+  .hero :global(.hero__stars) {
+    z-index: -1;
+    bottom: 40%;
+  }
+
+  .hero__inner {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+  }
+
+  .hero__title {
+    max-width: 14ch;
+  }
+
+  .hero--compact .hero__title {
+    font-size: clamp(2.4rem, 1.5rem + 3.5vw, 4.4rem);
+  }
+</style>

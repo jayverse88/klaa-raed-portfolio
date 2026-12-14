@@ -1,0 +1,245 @@
+---
+/**
+ * A stall of the night market: the product photo under a small hanging lamp.
+ * The lantern script sets --lit (0 to 1) as the visitor's light comes closer.
+ */
+import Photo from './Photo.astro';
+import { common } from '../content';
+import { regions, type Product } from '../data/products';
+import { formatPrice } from '../format';
+import { productLink } from '../routes';
+
+interface Props {
+  product: Product;
+  sizes: string;
+  /** Heading level of the product name, to keep the page outline right. */
+  level?: 'h2' | 'h3';
+}
+
+const { product, sizes, level: Heading = 'h3' } = Astro.props;
+const [size] = product.sizes;
+const lowest = Math.min(...product.sizes.map((option) => option.price));
+---
+
+<article class="stall" data-lamp data-category={product.category} data-price={lowest}>
+  <a class="stall__link" href={productLink(product.slug)}>
+    <div class="stall__pic">
+      <span class="stall__lamp" aria-hidden="true"></span>
+      {product.badge && <span class="stall__badge">{product.badge}</span>}
+      <Photo name={product.photos[0]} alt="" sizes={sizes} />
+    </div>
+    <div class="stall__body">
+      <div>
+        <Heading class="stall__name">{product.name}</Heading>
+        <p class="stall__from">{regions[product.region].name} · {product.line}</p>
+      </div>
+      <p class="stall__price">
+        {product.sizes.length > 1 && <span>{common.from} </span>}
+        {formatPrice(lowest)}
+      </p>
+    </div>
+  </a>
+  <button
+    class="stall__add"
+    type="button"
+    data-add={product.slug}
+    data-size="0"
+    aria-label={`${common.addToBasket}: ${product.name}, ${size?.label}`}
+  >
+    <span class="stall__plus" aria-hidden="true"></span>
+    <span data-add-label>{common.addToBasket}</span>
+  </button>
+</article>
+
+<style>
+  .stall {
+    --lit: 0;
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+  }
+
+  .stall__link {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stall__pic {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 1.4rem 1.4rem 0.4rem 0.4rem;
+    background: var(--w-night-2);
+  }
+
+  .stall__pic :global(img) {
+    filter: brightness(calc(0.55 + var(--lit) * 0.5)) saturate(calc(0.65 + var(--lit) * 0.45));
+    transform: scale(calc(1.06 - var(--lit) * 0.06));
+    transition:
+      filter 0.35s ease,
+      transform 0.7s var(--w-ease);
+  }
+
+  .stall__pic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 70% at 50% 0%, rgb(255 190 110 / calc(var(--lit) * 0.32)), transparent 60%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .stall__lamp {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 1.6rem;
+    background: rgb(241 228 201 / 0.4);
+  }
+
+  .stall__lamp::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    translate: -50% -20%;
+    background: var(--w-ember);
+    box-shadow: 0 0 calc(6px + var(--lit) * 22px) calc(2px + var(--lit) * 6px) rgb(243 164 58 / calc(0.35 + var(--lit) * 0.5));
+  }
+
+  .stall__badge {
+    position: absolute;
+    z-index: 1;
+    top: 0.9rem;
+    left: 0.9rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(9 13 34 / 0.7);
+    color: var(--w-ember);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .stall__body {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .stall__name {
+    font: 700 1.15rem/1.2 var(--w-display);
+    transition: color 0.2s ease;
+  }
+
+  .stall__link:hover .stall__name {
+    color: var(--w-ember);
+  }
+
+  .stall__from {
+    margin-top: 0.35rem;
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  .stall__price {
+    flex: none;
+    color: var(--w-ember);
+    font: 700 1.05rem/1.2 var(--w-display);
+  }
+
+  .stall__price span {
+    color: var(--w-mist);
+    font: 500 0.75rem var(--w-font);
+  }
+
+  .stall__add {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .stall__plus {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 50%;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .stall__plus::before,
+  .stall__plus::after {
+    content: '';
+    position: absolute;
+    width: 0.7rem;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 0.35s var(--w-ease);
+  }
+
+  .stall__plus::after {
+    transform: rotate(90deg);
+  }
+
+  .stall__add:hover .stall__plus {
+    border-color: var(--w-amber);
+    background: var(--w-amber);
+    color: var(--w-night);
+  }
+
+  /* After a click, the plus turns into a tick for a moment. */
+  .stall__add:global(.is-added) .stall__plus {
+    border-color: var(--w-amber);
+    background: var(--w-amber);
+    color: var(--w-night);
+  }
+
+  .stall__add:global(.is-added) .stall__plus::before {
+    width: 0.4rem;
+    transform: translate(-0.2rem, 0.15rem) rotate(45deg);
+  }
+
+  .stall__add:global(.is-added) .stall__plus::after {
+    width: 0.75rem;
+    transform: translate(0.15rem, -0.05rem) rotate(-50deg);
+  }
+
+  @media (max-width: 40rem) {
+    .stall__body {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .stall__name {
+      font-size: 1rem;
+    }
+
+    .stall__from {
+      font-size: 0.8rem;
+    }
+  }
+</style>

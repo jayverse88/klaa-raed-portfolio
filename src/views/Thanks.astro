@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import PageHero from '../components/PageHero.astro';
+import { getDictionary, routes, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const { thanks } = t;
+---
+
+<BaseLayout
+  lang={lang}
+  page="thanks"
+  title={t.pages.thanks.title}
+  description={t.pages.thanks.description}
+  label={thanks.label}
+  noindex
+>
+  <PageHero label={thanks.label} title={thanks.title} lead={thanks.text}>
+    <div class="actions load-fade" style="--order: 2">
+      <Button href={routes.home[lang]} data-label={t.nav.home}>{thanks.home}</Button>
+      <Button href={routes.work[lang]} variant="ghost" data-label={t.nav.work}>{thanks.work}</Button>
+    </div>
+  </PageHero>
+</BaseLayout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

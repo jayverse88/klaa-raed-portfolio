@@ -1,0 +1,41 @@
+---
+/** Wahat's wordmark: a small amber palm, then the name in wide, spaced capitals. */
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<span class:list={['logo', className]}>
+  <svg class="logo__palm" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M15.1 30c.6-6 .7-11 .5-16h1.3c.4 5 .3 10-.4 16z"></path>
+    <path
+      d="M16 13c-3-4-8-5-12-3 4 0 7 1 9 4-4-1-8 1-10 4 4-2 8-2 11-1-2 1-4 4-4 7 2-3 4-5 6-6 1 2 2 5 1 8 2-3 2-6 1-8 3 0 6 2 8 5-1-4-4-6-7-6 3-1 7-1 10 1-2-3-6-4-10-3 2-3 5-4 9-4-4-2-9-1-12 2z"
+    ></path>
+  </svg>
+  <span class="logo__name">{name}</span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .logo__palm {
+    width: 1.7rem;
+    height: 1.7rem;
+    fill: var(--w-amber);
+    filter: drop-shadow(0 0 10px rgb(243 164 58 / 0.55));
+  }
+
+  .logo__name {
+    font: 700 1.15rem/1 var(--w-display);
+    letter-spacing: 0.42em;
+    margin-right: -0.42em;
+    text-transform: uppercase;
+  }
+</style>

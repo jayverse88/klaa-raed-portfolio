@@ -1,0 +1,44 @@
+---
+/**
+ * A field of twinkling stars, drawn in the page (no script needed).
+ * The positions come from a small fixed sequence: the same sky on every visit.
+ */
+interface Props {
+  count?: number;
+  /** Changes the sky, so two sections never share the same stars. */
+  seed?: number;
+  class?: string;
+}
+
+const { count = 60, seed = 7, class: className } = Astro.props;
+
+let state = seed;
+const random = () => {
+  state = (state * 9301 + 49297) % 233280;
+  return state / 233280;
+};
+
+const stars = Array.from({ length: count }, () => {
+  const size = random() < 0.12 ? 3 : random() < 0.5 ? 2 : 1;
+  return `left:${(random() * 100).toFixed(2)}%;top:${(random() * 100).toFixed(2)}%;width:${size}px;height:${size}px;opacity:${(0.3 + random() * 0.7).toFixed(2)};animation-delay:-${(random() * 5).toFixed(2)}s`;
+});
+---
+
+<div class:list={['stars', className]} aria-hidden="true">
+  {stars.map((style) => <i style={style} />)}
+</div>
+
+<style>
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .stars i {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: w-twinkle 5s ease-in-out infinite;
+  }
+</style>

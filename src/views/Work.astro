@@ -1,0 +1,416 @@
+---
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import Button from '../components/Button.astro';
+import CallToAction from '../components/CallToAction.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { demos } from '../data/demos';
+import { getDictionary, routes, type Locale } from '../i18n';
+import homeDesktop from '../assets/projects/piano-piano/home-desktop.webp';
+import homeMobile from '../assets/projects/piano-piano/home-mobile.webp';
+import sinoAdmin from '../assets/projects/sino-algeria/admin.webp';
+import sinoVerification from '../assets/projects/sino-algeria/verification.webp';
+import sinoVitrine from '../assets/projects/sino-algeria/vitrine.webp';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const { work } = t;
+const { featured } = t.home;
+const { sino } = work;
+
+/* The full-screen shot uses the phone capture on narrow screens and the desktop capture elsewhere. */
+const desktop = await getImage({ src: homeDesktop, widths: [1080, 1440, 2160, 2880] });
+const mobile = await getImage({ src: homeMobile, widths: [390, 780, 1170] });
+---
+
+<BaseLayout lang={lang} page="work" title={t.pages.work.title} description={t.pages.work.description} label={t.nav.work}>
+  <PageHero label={t.nav.work} title={work.title} lead={work.lead} />
+
+  <section class="spotlight" aria-labelledby="spotlight-title" data-pin-zoom>
+    <div class="spotlight__stage load-fade" style="--order: 2">
+      <a
+        class="spotlight__frame"
+        href={routes.pianoPiano[lang]}
+        data-label={featured.name}
+        data-pin-zoom-frame
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <picture>
+          <source media="(max-width: 40rem)" srcset={mobile.srcSet.attribute} sizes="100vw" />
+          <img
+            src={desktop.src}
+            srcset={desktop.srcSet.attribute}
+            sizes="100vw"
+            width={homeDesktop.width}
+            height={homeDesktop.height}
+            alt=""
+            decoding="async"
+          />
+        </picture>
+      </a>
+
+      <div class="spotlight__caption" data-pin-zoom-caption>
+        <div class="container spotlight__inner">
+          <StatusBadge text={work.featuredTag} status="live" />
+          <h2 id="spotlight-title" class="display spotlight__name">{featured.name}</h2>
+          <p class="spotlight__kind">{featured.kind}</p>
+          <Button href={routes.pianoPiano[lang]} data-label={featured.name}>{work.featuredCta}</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading title={work.othersTitle} />
+      <article class="sino" aria-labelledby="sino-title">
+        <div class="sino__intro">
+          <div class="sino__head" data-reveal>
+            <StatusBadge text={sino.status} status="done" />
+            <h3 id="sino-title" class="project-name">{sino.name}</h3>
+            <p class="label">{sino.kind}</p>
+          </div>
+          <p class="sino__text" data-reveal>{sino.text}</p>
+        </div>
+
+        <div class="sino__details">
+          <ul class="sino__features dash-list">
+            {sino.features.map((feature) => <li data-reveal>{feature}</li>)}
+          </ul>
+          <p class="sino__note" data-reveal>{sino.note}</p>
+        </div>
+
+        <div class="sino__media">
+          <div class="sino__main" data-reveal>
+            <BrowserFrame
+              src={sinoVitrine}
+              alt={sino.images.vitrine.alt}
+              address={sino.images.vitrine.label}
+              sizes="(min-width: 56rem) 52vw, 92vw"
+            />
+          </div>
+          <div data-reveal>
+            <BrowserFrame
+              src={sinoVerification}
+              alt={sino.images.verification.alt}
+              address={sino.images.verification.label}
+              sizes="(min-width: 56rem) 26vw, 92vw"
+            />
+          </div>
+          <div data-reveal>
+            <BrowserFrame
+              src={sinoAdmin}
+              alt={sino.images.admin.alt}
+              address={sino.images.admin.label}
+              sizes="(min-width: 56rem) 26vw, 92vw"
+            />
+          </div>
+        </div>
+      </article>
+
+      <div class="demos">
+        <SectionHeading title={work.demosTitle} text={work.demosText} />
+        <ul class="demos__list">
+          {
+            demos.map(({ id, href, languages, preview }) => (
+              <li class:list={['demo', { 'demo--ready': href }]} data-reveal>
+                <span class="demo__preview">
+                  <Image src={preview} alt="" widths={[480, 720, 960]} sizes="(min-width: 56rem) 28vw, 92vw" />
+                </span>
+                <StatusBadge text={href ? work.demoReady : work.demoStatus} status={href ? 'live' : 'upcoming'} />
+                <h3 class="project-name">
+                  {href ? <a href={href[lang]}>{work.demos[id].name}</a> : work.demos[id].name}
+                </h3>
+                <p class="demo__text">{work.demos[id].text}</p>
+                <p class="demo__languages">{work.demoLanguages[languages.length > 1 ? 'both' : (languages[0] ?? 'fr')]}</p>
+                {href && (
+                  <span class="demo__link" aria-hidden="true">
+                    {work.demoLink}
+                    <Icon name="arrow" />
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CallToAction lang={lang} />
+</BaseLayout>
+
+<style>
+  /* ---------- Piano Piano, full screen ---------- */
+  .spotlight__stage {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* With motion on, the stage stays in place while the visitor scrolls and the shot opens up. */
+  :global(.motion-ready) .spotlight {
+    height: 300vh;
+  }
+
+  :global(.motion-ready) .spotlight__stage {
+    position: sticky;
+    top: 0;
+  }
+
+  .spotlight__frame {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: var(--color-night);
+  }
+
+  .spotlight__frame picture {
+    display: block;
+    height: 100%;
+  }
+
+  .spotlight__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* The caption blurs and dims the shot, like a camera losing focus, so the texts never collide. Clicks pass through. */
+  .spotlight__caption {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: end;
+    padding-bottom: clamp(2.5rem, 8vh, 5rem);
+    color: var(--color-on-night);
+    background: linear-gradient(to top, rgb(21 21 21 / 0.82), rgb(21 21 21 / 0.4));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    pointer-events: none;
+  }
+
+  .spotlight__inner {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    pointer-events: auto;
+  }
+
+  .spotlight__kind {
+    font-size: var(--text-lead);
+    color: var(--color-on-night-soft);
+  }
+
+  /* ---------- Other projects ---------- */
+  /* Balanced lines: "Santé et / rendez-vous" rather than a cut after the hyphen. */
+  .project-name {
+    font-size: var(--text-h3);
+    font-weight: 700;
+    font-stretch: 106%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  /* Text on the left, screenshots on the right. On phones the screenshots sit between the intro and the details. */
+  .sino {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-areas:
+      'intro media'
+      'details media';
+    align-items: start;
+    gap: clamp(1.75rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .sino__intro,
+  .sino__details {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .sino__intro {
+    grid-area: intro;
+  }
+
+  .sino__details {
+    grid-area: details;
+  }
+
+  .sino__head {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+  }
+
+  .sino__text {
+    font-size: var(--text-lead);
+    line-height: 1.55;
+  }
+
+  .sino__features {
+    display: grid;
+    width: 100%;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .sino__features li {
+    --dash-offset: 0.85rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+  }
+
+  .sino__note {
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+
+  .sino__media {
+    grid-area: media;
+    position: sticky;
+    top: 6rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  .sino__main {
+    grid-column: 1 / -1;
+  }
+
+  .demo__text {
+    color: var(--color-ink-soft);
+  }
+
+  /* The language the demo itself is written in: the dental demo is in French only, the shop in English only. */
+  .demo__languages {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- Demos ---------- */
+  .demos {
+    margin-top: var(--section-space);
+  }
+
+  .demos__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  /* A dashed outline, like the status dot, for a demo still on its way. */
+  .demo {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 0.6rem 0.6rem clamp(1.5rem, 2.5vw, 2.25rem);
+    border: 1px dashed rgb(21 21 21 / 0.28);
+    border-radius: var(--radius);
+  }
+
+  .demo :global(.status) {
+    color: var(--color-ink-soft);
+  }
+
+  /* The texts sit inside the card; the capture almost touches its edges. */
+  .demo > :global(:not(.demo__preview)) {
+    margin-inline: clamp(0.9rem, 1.8vw, 1.65rem);
+  }
+
+  /* A capture of the demo's home page, which zooms in slightly on hover. */
+  .demo__preview {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0.5rem;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--color-bg);
+  }
+
+  .demo__preview :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  .demo--ready:hover .demo__preview :global(img) {
+    transform: scale(1.04);
+  }
+
+  /* A finished demo: solid outline, and the whole card opens it. */
+  .demo--ready {
+    position: relative;
+    border-style: solid;
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .demo--ready:hover {
+    border-color: var(--color-ink);
+  }
+
+  .demo--ready :global(.status) {
+    color: var(--color-ink);
+  }
+
+  .demo--ready h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .demo__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  .demo__link :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .demo--ready:hover .demo__link :global(svg) {
+    transform: translateX(0.25rem);
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 56rem) {
+    .sino,
+    .demos__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sino {
+      grid-template-areas: 'intro' 'media' 'details';
+    }
+
+    .sino__media {
+      position: static;
+    }
+  }
+</style>

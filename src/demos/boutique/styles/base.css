@@ -1,0 +1,347 @@
+@import '../../shared/reset.css';
+@import '@fontsource-variable/syne';
+@import '@fontsource-variable/manrope';
+
+/*
+  Wahat: an oasis at night. A deep blue sky, sand-coloured text and one warm light, the lantern.
+  Three motifs carry the brand: the lantern that lights up whatever it passes over, the stars
+  (one for each region on the map), and round "moon" frames for the products in the spotlight.
+  Everything the demo draws comes from these tokens.
+*/
+:root {
+  color-scheme: dark;
+
+  --w-night: #090d22;
+  --w-night-2: #10163a;
+  --w-dusk: #1c2352;
+  --w-deep: #05081a;
+  --w-sand: #f1e4c9;
+  --w-sand-soft: rgb(241 228 201 / 0.78);
+  --w-mist: #aeb0c8;
+  --w-amber: #f3a43a;
+  --w-amber-strong: #ffb44f;
+  --w-ember: #ffd08a;
+  --w-glow: rgb(243 164 58 / 0.45);
+  --w-line: rgb(241 228 201 / 0.14);
+  --w-line-strong: rgb(241 228 201 / 0.3);
+  --w-panel: rgb(16 22 58 / 0.72);
+  --w-alert: #ff8f7a;
+
+  --w-display: 'Syne Variable', 'Segoe UI', system-ui, sans-serif;
+  --w-font: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --w-text-small: 0.875rem;
+  --w-text-body: 1.0625rem;
+  --w-text-lead: clamp(1.1rem, 1.04rem + 0.3vw, 1.25rem);
+  --w-text-h3: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --w-text-h2: clamp(2.2rem, 1.4rem + 2.8vw, 4rem);
+  --w-text-h1: clamp(2.8rem, 1.4rem + 5vw, 6.2rem);
+
+  --w-container: 80rem;
+  --w-gutter: clamp(1.25rem, 4vw, 3rem);
+  --w-section: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  --w-radius: 18px;
+  --w-radius-lg: 28px;
+  --w-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toast-bg: var(--w-sand);
+  --toast-fg: var(--w-night);
+}
+
+body {
+  background: var(--w-night);
+  color: var(--w-sand);
+  font-family: var(--w-font);
+  font-size: var(--w-text-body);
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--w-amber);
+  color: var(--w-night);
+}
+
+:focus-visible {
+  outline: 2px solid var(--w-amber);
+  outline-offset: 3px;
+}
+
+.w-container {
+  width: min(100% - 2 * var(--w-gutter), var(--w-container));
+  margin-inline: auto;
+}
+
+.w-section {
+  padding-block: var(--w-section);
+}
+
+.w-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Small line above a title, with a short rule before it. */
+.w-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--w-ember);
+  font: 600 0.78rem/1.2 var(--w-font);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.w-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Titles: Syne, tight, with the words in <em> lit by the lantern. */
+.w-title {
+  font-family: var(--w-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.w-title em {
+  font-style: normal;
+  color: var(--w-amber);
+  text-shadow: 0 0 40px var(--w-glow);
+}
+
+.w-h1 {
+  font-size: var(--w-text-h1);
+  line-height: 0.98;
+}
+
+.w-h2 {
+  font-size: var(--w-text-h2);
+}
+
+.w-lead {
+  max-width: 34rem;
+  color: var(--w-sand-soft);
+  font-size: var(--w-text-lead);
+}
+
+/* Buttons: one warm pill for the main action, a quiet outline for the rest. */
+.w-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.2rem;
+  padding: 0.9rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 600 0.95rem/1 var(--w-font);
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--w-ease),
+    box-shadow 0.25s var(--w-ease),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.w-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.w-button--amber {
+  background: var(--w-amber);
+  color: var(--w-night);
+  box-shadow: 0 10px 40px -10px var(--w-glow);
+}
+
+.w-button--amber:hover {
+  transform: translateY(-2px);
+  background: var(--w-amber-strong);
+  box-shadow:
+    0 0 0 6px rgb(243 164 58 / 0.15),
+    0 14px 50px -8px rgb(243 164 58 / 0.7);
+}
+
+.w-button--ghost {
+  border-color: var(--w-line-strong);
+  background: transparent;
+  color: var(--w-sand);
+}
+
+.w-button--ghost:hover {
+  border-color: var(--w-sand-soft);
+  background: rgb(241 228 201 / 0.07);
+}
+
+.w-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Form fields, on the night background. */
+.w-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.w-field > span:first-child {
+  font-size: var(--w-text-small);
+  font-weight: 600;
+}
+
+.w-input {
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--w-line-strong);
+  border-radius: 14px;
+  background: rgb(5 8 26 / 0.55);
+  color: var(--w-sand);
+  font-size: 1rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.w-input::placeholder {
+  color: rgb(174 176 200 / 0.6);
+}
+
+.w-input:focus {
+  outline: none;
+  border-color: var(--w-amber);
+  box-shadow: 0 0 0 4px rgb(243 164 58 / 0.15);
+}
+
+.w-input[aria-invalid='true'] {
+  border-color: var(--w-alert);
+}
+
+select.w-input {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1e4c9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+  background-size: 1.1rem;
+}
+
+select.w-input option {
+  background: var(--w-night-2);
+  color: var(--w-sand);
+}
+
+.w-help {
+  color: var(--w-mist);
+  font-size: 0.8125rem;
+}
+
+.w-error {
+  color: var(--w-alert);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Quantity stepper: minus, number, plus. */
+.w-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--w-line-strong);
+  border-radius: 999px;
+}
+
+.w-stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.w-stepper button:hover {
+  background: rgb(241 228 201 / 0.1);
+}
+
+.w-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.w-stepper svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.w-stepper output {
+  min-width: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Twinkling stars (Stars.astro). */
+@keyframes w-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* The lantern glow over big photos (scripts/lantern.ts moves it with the pointer). */
+@property --x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 70%;
+}
+
+@property --y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 45%;
+}
+
+.w-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    26rem circle at var(--x) var(--y),
+    rgb(255 186 100 / 0.24),
+    rgb(255 160 70 / 0.07) 45%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+.is-drifting .w-glow {
+  animation: w-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes w-drift {
+  0% {
+    --x: 25%;
+    --y: 40%;
+  }
+
+  50% {
+    --x: 70%;
+    --y: 30%;
+  }
+
+  100% {
+    --x: 60%;
+    --y: 65%;
+  }
+}

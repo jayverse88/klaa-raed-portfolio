@@ -1,0 +1,49 @@
+---
+import './styles/base.css';
+import DemoBanner from '../shared/DemoBanner.astro';
+import DemoToast from '../shared/DemoToast.astro';
+import Footer from './components/Footer.astro';
+import Header from './components/Header.astro';
+import { site } from './content';
+import type { PageKey } from './routes';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The menu entry to mark as current. */
+  current?: PageKey;
+}
+
+const { title, description, current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- A demo of a fictional business: it must never appear in search results. -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/demos/sante/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <script is:inline>
+      document.documentElement.classList.add('demo-js');
+    </script>
+  </head>
+  <body>
+    <DemoBanner lang="fr" />
+    <Header current={current} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <DemoToast message={site.demoAction} />
+    <script>
+      import { initItri } from './scripts/main';
+
+      initItri();
+    </script>
+  </body>
+</html>

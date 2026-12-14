@@ -1,0 +1,560 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Layout from '../Layout.astro';
+import Photo from '../components/Photo.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ShippingEstimator from '../components/ShippingEstimator.astro';
+import Stars from '../components/Stars.astro';
+import { common, productPage as t } from '../content';
+import { categoryName, getProduct, regions } from '../data/products';
+import { formatPrice } from '../format';
+import { categoryLink, pages } from '../routes';
+
+interface Props {
+  slug: string;
+}
+
+const product = getProduct(Astro.props.slug)!;
+const region = regions[product.region];
+const [first] = product.sizes;
+const pairs = product.pairs.map((slug) => getProduct(slug)!).filter(Boolean);
+---
+
+<Layout title={`${product.name} · Wahat`} description={product.description} current="shop">
+  <section class="product" data-product={product.slug}>
+    <Stars count={40} seed={product.slug.length * 7} class="product__stars" />
+    <div class="w-container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={pages.shop}>
+          <DemoIcon name="arrow-left" />
+          {t.back}
+        </a>
+        <span aria-hidden="true">/</span>
+        <a href={categoryLink(product.category)}>{categoryName(product.category)}</a>
+      </nav>
+
+      <div class="product__grid">
+        <div class="product__gallery">
+          {
+            product.photos.map((photo, index) => (
+              <figure class="product__pic" data-lamp>
+                <span class="product__lamp" aria-hidden="true" />
+                <Photo
+                  name={photo}
+                  alt={index === 0 ? product.name : ''}
+                  sizes="(max-width: 56rem) 100vw, 50vw"
+                  priority={index === 0}
+                />
+              </figure>
+            ))
+          }
+        </div>
+
+        <div class="product__info">
+          {product.badge && <p class="product__badge">{product.badge}</p>}
+          <h1 class="w-title product__name">{product.name}</h1>
+          <p class="product__line">{product.line}</p>
+          <a class="product__region" href={`${pages.story}#${product.region}`}>
+            <span aria-hidden="true"></span>
+            {region.name} · {region.place}
+          </a>
+
+          <p class="product__price" data-product-price>{formatPrice(first!.price)}</p>
+
+          <form class="product__buy" data-product-form>
+            {
+              product.sizes.length > 1 && (
+                <fieldset class="sizes">
+                  <legend>{t.size}</legend>
+                  {product.sizes.map((size, index) => (
+                    <label class="sizes__option">
+                      <input type="radio" name="size" value={index} checked={index === 0} data-price={size.price} />
+                      <span>
+                        {size.label}
+                        <small>{formatPrice(size.price)}</small>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )
+            }
+            {product.sizes.length === 1 && <p class="sizes__single">{first!.label}</p>}
+
+            <div class="product__row">
+              <div class="w-stepper" role="group" aria-label={common.quantity}>
+                <button type="button" data-quantity-less aria-label={common.less} disabled><DemoIcon name="minus" /></button>
+                <output data-quantity-value aria-live="polite">1</output>
+                <button type="button" data-quantity-more aria-label={common.more}><DemoIcon name="plus" /></button>
+              </div>
+              <button
+                class="w-button w-button--amber product__add"
+                type="submit"
+                data-add={product.slug}
+                data-size="0"
+                data-quantity="1"
+                data-unit={first!.price}
+              >
+                <span data-add-label>{common.addToBasket}</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="product__delivery">
+            <h2 class="product__label">{t.delivery}</h2>
+            <ShippingEstimator compact />
+          </div>
+
+          <p class="product__description">{product.description}</p>
+
+          <dl class="facts">
+            <div>
+              <dt>{t.taste}</dt>
+              <dd class="facts__notes">{product.notes.map((note) => <span>{note}</span>)}</dd>
+            </div>
+            <div>
+              <dt>{t.use}</dt>
+              <dd>{product.use}</dd>
+            </div>
+            <div>
+              <dt>{t.keeps}</dt>
+              <dd>{product.keeps}</dd>
+            </div>
+          </dl>
+
+          <a class="origin" href={`${pages.story}#${product.region}`}>
+            <span class="origin__photo">
+              <Photo name={region.photo} alt="" sizes="6rem" />
+            </span>
+            <span class="origin__text">
+              <span class="origin__label">{t.region}</span>
+              <span class="origin__name">{region.name}, {region.place}</span>
+              <span class="origin__line">{region.text}</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    pairs.length > 0 && (
+      <section class="w-section pairs" aria-labelledby="pairs-title">
+        <div class="w-container">
+          <h2 class="w-title w-h2 pairs__title" id="pairs-title">
+            {t.pairs}
+          </h2>
+          <ul class="pairs__list">
+            {pairs.map((pair) => (
+              <li data-appear>
+                <ProductCard product={pair} sizes="(max-width: 40rem) 50vw, 33vw" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</Layout>
+
+<script>
+  import { initProduct } from '../scripts/product';
+
+  initProduct();
+</script>
+
+<style>
+  .product {
+    position: relative;
+    padding-block: 7rem clamp(3rem, 2rem + 4vw, 6rem);
+    background: radial-gradient(70% 50% at 20% 0%, var(--w-dusk), var(--w-night) 70%);
+  }
+
+  .product :global(.product__stars) {
+    bottom: 50%;
+  }
+
+  .crumbs {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    color: var(--w-mist);
+    font-size: 0.875rem;
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .crumbs a:hover {
+    color: var(--w-sand);
+  }
+
+  .crumbs :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .product__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 1.5rem + 3vw, 5rem);
+    align-items: start;
+  }
+
+  .product__gallery {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .product__pic {
+    --lit: 0.35;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 2rem 2rem 0.6rem 0.6rem;
+    background: var(--w-night-2);
+  }
+
+  .product__pic :global(img) {
+    filter: brightness(calc(0.62 + var(--lit) * 0.42)) saturate(calc(0.75 + var(--lit) * 0.3));
+    transition: filter 0.35s ease;
+  }
+
+  .product__pic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(100% 60% at 50% 0%, rgb(255 190 110 / calc(var(--lit) * 0.28)), transparent 60%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .product__lamp {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 2.2rem;
+    background: rgb(241 228 201 / 0.4);
+  }
+
+  .product__lamp::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    translate: -50% -20%;
+    background: var(--w-ember);
+    box-shadow: 0 0 calc(10px + var(--lit) * 24px) calc(3px + var(--lit) * 7px) rgb(243 164 58 / 0.6);
+  }
+
+  .product__info {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .product__badge {
+    justify-self: start;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgb(255 208 138 / 0.4);
+    border-radius: 999px;
+    color: var(--w-ember);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .product__name {
+    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
+  }
+
+  .product__line {
+    margin-top: -0.4rem;
+    color: var(--w-sand-soft);
+    font-size: var(--w-text-lead);
+  }
+
+  .product__region {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--w-mist);
+    font-size: 0.9rem;
+  }
+
+  .product__region:hover {
+    color: var(--w-sand);
+  }
+
+  .product__region span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--w-ember);
+    box-shadow: 0 0 10px 3px var(--w-glow);
+  }
+
+  .product__price {
+    color: var(--w-ember);
+    font: 700 2.2rem/1 var(--w-display);
+  }
+
+  .product__buy {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--w-line);
+  }
+
+  .sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sizes legend {
+    width: 100%;
+    margin-bottom: 0.6rem;
+    font-size: var(--w-text-small);
+    font-weight: 600;
+  }
+
+  .sizes__option input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .sizes__option span {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 6.5rem;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .sizes__option small {
+    color: var(--w-mist);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .sizes__option input:checked + span {
+    border-color: var(--w-amber);
+    background: rgb(243 164 58 / 0.12);
+    box-shadow: 0 0 24px -6px var(--w-glow);
+  }
+
+  .sizes__option input:focus-visible + span {
+    outline: 2px solid var(--w-amber);
+    outline-offset: 3px;
+  }
+
+  .sizes__single {
+    color: var(--w-sand-soft);
+    font-weight: 600;
+  }
+
+  .product__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .product__row .w-stepper button {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .product__add {
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  .product__label {
+    margin-bottom: 0.9rem;
+    color: var(--w-ember);
+    font: 600 0.75rem/1.2 var(--w-font);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .product__delivery {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--w-line);
+  }
+
+  .product__description {
+    color: var(--w-sand-soft);
+  }
+
+  .facts {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .facts dt {
+    color: var(--w-mist);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .facts__notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .facts__notes span {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .origin {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-radius);
+    background: var(--w-panel);
+    transition: border-color 0.2s ease;
+  }
+
+  .origin:hover {
+    border-color: var(--w-line-strong);
+  }
+
+  .origin__photo {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+
+  .origin__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .origin__label {
+    color: var(--w-ember);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .origin__name {
+    font: 700 1.05rem/1.3 var(--w-display);
+  }
+
+  .origin__line {
+    color: var(--w-mist);
+    font-size: 0.875rem;
+  }
+
+  .pairs {
+    padding-top: clamp(3rem, 2rem + 3vw, 5rem);
+    border-top: 1px solid var(--w-line);
+  }
+
+  .pairs__title {
+    margin-bottom: 2.5rem;
+  }
+
+  .pairs__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.4rem;
+  }
+
+  @media (max-width: 56rem) {
+    .product__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product__gallery {
+      grid-auto-flow: column;
+      grid-auto-columns: 85%;
+      margin-inline: calc(-1 * var(--w-gutter));
+      padding-inline: var(--w-gutter);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--w-gutter);
+      scrollbar-width: none;
+    }
+
+    .product__gallery::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product__gallery:has(> :only-child) {
+      grid-auto-columns: 100%;
+    }
+
+    .product__pic {
+      scroll-snap-align: start;
+    }
+
+    .product__info {
+      position: static;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .product {
+      padding-top: 6rem;
+    }
+
+    .facts div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.35rem;
+    }
+
+    .pairs__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem 0.9rem;
+    }
+
+    .pairs__list li:nth-child(3) {
+      display: none;
+    }
+  }
+</style>

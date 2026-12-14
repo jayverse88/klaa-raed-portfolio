@@ -1,0 +1,240 @@
+---
+/**
+ * The opening of the inner pages. "split": text on the left, a tall capsule photo (or the aside slot)
+ * on the right. "stacked": the text, then a wide capsule photo under it.
+ */
+import Photo from './Photo.astro';
+import Sparkle from './Sparkle.astro';
+import { richText } from '../text';
+import type { PhotoName } from '../photos';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text: string;
+  photo?: { name: PhotoName; alt: string };
+  layout?: 'split' | 'stacked';
+}
+
+const { eyebrow, title, text, photo, layout = 'split' } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class:list={['hero', `hero--${layout}`, { 'hero--plain': !photo && !hasAside }]}>
+  <div class="s-container hero__inner">
+    <div class="hero__text">
+      <p class="s-eyebrow hero__rise">{eyebrow}</p>
+      <h1 class="s-h1 hero__rise" set:html={richText(title)} />
+      <p class="s-lead hero__rise">{text}</p>
+      <slot />
+    </div>
+
+    {
+      photo && (
+        <div class="hero__visual">
+          <span class="hero__glow" aria-hidden="true" />
+          <div class="s-frame s-frame--capsule hero__photo">
+            <Photo
+              name={photo.name}
+              alt={photo.alt}
+              sizes={layout === 'split' ? '(min-width: 56rem) 34vw, 90vw' : '(min-width: 76rem) 72rem, 94vw'}
+              priority
+            />
+          </div>
+          <Sparkle class="hero__star hero__star--big" />
+          <Sparkle class="hero__star hero__star--small" />
+        </div>
+      )
+    }
+
+    {
+      !photo && hasAside && (
+        <div class="hero__aside">
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow-x: clip;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3.5rem, 7vw, 6rem);
+    background:
+      radial-gradient(ellipse 45% 55% at 85% 25%, rgb(223 240 232 / 0.95), transparent 70%),
+      radial-gradient(ellipse 35% 40% at 8% 90%, rgb(255 217 160 / 0.35), transparent 70%);
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 3rem clamp(3rem, 6vw, 6rem);
+  }
+
+  .hero__text {
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+  }
+
+  .hero__text :global(.s-h1) {
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 1.5rem + 3.4vw, 4.5rem);
+  }
+
+  .hero__rise {
+    animation: s-rise 0.9s var(--s-ease) both;
+  }
+
+  .hero__rise:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .hero__rise:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .hero__visual {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 26rem);
+  }
+
+  .hero__glow {
+    position: absolute;
+    left: -12%;
+    bottom: -6%;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--s-sun);
+    opacity: 0.55;
+  }
+
+  .hero__photo {
+    aspect-ratio: 3 / 4.2;
+    box-shadow: var(--s-shadow);
+    animation: s-open 1.2s var(--s-ease) both;
+  }
+
+  .hero__photo :global(.photo) {
+    animation: s-settle 1.6s var(--s-ease) both;
+  }
+
+  .hero :global(.hero__star) {
+    position: absolute;
+    color: var(--s-coral);
+    animation:
+      s-pop 0.8s var(--s-bounce) 0.7s both,
+      s-twinkle 6s ease-in-out 1.6s infinite;
+  }
+
+  .hero :global(.hero__star--big) {
+    top: 6%;
+    right: -7%;
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .hero :global(.hero__star--small) {
+    top: 17%;
+    right: -12%;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--s-ink);
+    animation-delay: 0.85s, 2.4s;
+  }
+
+  .hero__aside {
+    justify-self: stretch;
+    animation: s-rise 0.9s var(--s-ease) 0.2s both;
+  }
+
+  /* ---------- Stacked: the photo spreads under the text ---------- */
+  .hero--stacked .hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero--stacked .hero__text {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    align-items: end;
+    column-gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .hero--stacked .hero__text > :first-child,
+  .hero--stacked .hero__text :global(.s-h1) {
+    grid-column: 1;
+  }
+
+  .hero--stacked .hero__text :global(.s-lead) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .hero--stacked .hero__text :global(.s-h1) {
+    max-width: 14ch;
+  }
+
+  .hero--stacked .hero__visual {
+    width: 100%;
+  }
+
+  .hero--stacked .hero__photo {
+    aspect-ratio: 2.7 / 1;
+  }
+
+  .hero--stacked .hero__glow {
+    left: auto;
+    right: -3%;
+    bottom: -14%;
+    width: 22%;
+  }
+
+  .hero--stacked :global(.hero__star--big) {
+    top: -1.6rem;
+    right: 8%;
+  }
+
+  .hero--stacked :global(.hero__star--small) {
+    top: -2.4rem;
+    right: calc(8% + 3.6rem);
+  }
+
+  .hero--plain .hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  @media (max-width: 56rem) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__visual {
+      width: min(100%, 22rem);
+    }
+
+    .hero--stacked .hero__text {
+      grid-template-columns: 1fr;
+    }
+
+    .hero--stacked .hero__text :global(.s-lead) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .hero--stacked .hero__photo {
+      aspect-ratio: 1.7 / 1;
+    }
+
+    .hero :global(.hero__star--big) {
+      right: -2%;
+    }
+
+    .hero :global(.hero__star--small) {
+      right: -4%;
+    }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import './styles/base.css';
+import DemoBanner from '../shared/DemoBanner.astro';
+import DemoToast from '../shared/DemoToast.astro';
+import Footer from './components/Footer.astro';
+import Header from './components/Header.astro';
+import { earliestDeparture } from './data/offers';
+import { getDictionary } from './i18n';
+import type { PageKey } from './routes';
+import type { Locale } from '../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** The same page in the other language. */
+  alternate: string;
+  /** The menu entry to mark as current. */
+  current?: PageKey;
+}
+
+const { lang, title, description, alternate, current } = Astro.props;
+const t = getDictionary(lang);
+const otherLang = lang === 'fr' ? 'en' : 'fr';
+// data-earliest on <html> lets the browser move the calendar forward if the page was built long ago.
+---
+
+<!doctype html>
+<html lang={lang} data-earliest={earliestDeparture}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- A demo of a fictional business: it must never appear in search results. -->
+    <meta name="robots" content="noindex" />
+    <link rel="alternate" hreflang={otherLang} href={alternate} />
+    <link rel="icon" href="/demos/voyage/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f4ede1" />
+    <script is:inline>
+      document.documentElement.classList.add('demo-js');
+    </script>
+  </head>
+  <body>
+    <DemoBanner lang={lang} />
+    <Header lang={lang} current={current} alternate={alternate} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <DemoToast message={t.common.demoAction} />
+    <script>
+      import { initVoyage } from './scripts/main';
+
+      initVoyage();
+    </script>
+  </body>
+</html>
+

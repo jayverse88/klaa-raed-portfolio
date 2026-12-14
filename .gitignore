@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Environment variables
+.env
+.env.*
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Private files, never in the public repository
+CLAUDE.md
+MEMOIRE-CLAUDE.md
+CONTEXT_KEEPER.md
+.claude/
+internal/
+team/
+CV/
+guru-uploads/
+workana-uploads/
+pfp*
+profile.md
+ancien-site/
+_to_delete/
+photos-demos/
+
+# Photo archives downloaded for the demos (their content lives in photos-demos/)
+*.zip

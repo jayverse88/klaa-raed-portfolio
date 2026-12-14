@@ -1,0 +1,31 @@
+---
+/** Section opening: optional small label, a title that rises word by word, optional intro text. */
+import SplitWords from './SplitWords.astro';
+
+interface Props {
+  title: string;
+  label?: string;
+  text?: string;
+  id?: string;
+}
+
+const { title, label, text, id } = Astro.props;
+---
+
+<div class="section-heading">
+  {label && <p class="label" data-reveal>{label}</p>}
+  <SplitWords as="h2" class="heading" text={title} id={id} data-reveal-words />
+  {text && <p class="lead" data-reveal>{text}</p>}
+</div>
+
+<style>
+  .section-heading {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .section-heading :global(.heading) {
+    max-width: 16ch;
+  }
+</style>

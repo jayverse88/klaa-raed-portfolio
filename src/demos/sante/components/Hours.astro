@@ -1,0 +1,181 @@
+---
+/**
+ * The opening hours, day by day (or grouped, for the footer). scripts/status.ts marks today's line.
+ */
+import { addDays } from '../../shared/dates';
+import { contactPage, hoursText } from '../content';
+import { HOURS } from '../data/schedule';
+import { capitalize, formatMinutes, formatWeekday } from '../format';
+
+interface Props {
+  /** Days with the same hours on one line: "Dimanche au jeudi". */
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className } = Astro.props;
+
+/** 4 October 2026 is a Sunday: adding 0 to 6 days gives every weekday's name. */
+const SUNDAY = '2026-10-04';
+const dayName = (day: number) => capitalize(formatWeekday(addDays(SUNDAY, day)));
+
+const describe = (day: number) => {
+  const hours = HOURS[day];
+  return hours
+    ? {
+        time: `${formatMinutes(hours.open)} – ${formatMinutes(hours.close)}`,
+        note: hours.lunch ? hoursText.lunch(formatMinutes(hours.lunch[0]), formatMinutes(hours.lunch[1])) : undefined,
+      }
+    : { time: hoursText.closed, note: undefined };
+};
+
+/** Consecutive days that share their hours, from Sunday to Saturday. */
+const groups: number[][] = [];
+for (let day = 0; day < 7; day += 1) {
+  const last = groups.at(-1);
+  if (compact && last && JSON.stringify(HOURS[last[0] ?? 0]) === JSON.stringify(HOURS[day])) last.push(day);
+  else groups.push([day]);
+}
+
+const rows = groups.map((days) => {
+  const first = days[0] ?? 0;
+  const lastDay = days.at(-1) ?? first;
+  return {
+    days,
+    label: days.length > 1 ? `${dayName(first)} au ${formatWeekday(addDays(SUNDAY, lastDay))}` : dayName(first),
+    closed: !HOURS[first],
+    ...describe(first),
+  };
+});
+---
+
+<dl class:list={['hours', { 'hours--compact': compact }, className]}>
+  {
+    rows.map((row) => (
+      <div class:list={['hours__row', { 'is-closed': row.closed }]} data-weekdays={row.days.join(',')}>
+        <dt>
+          {row.label}
+          <span class="hours__today" hidden data-today-badge>
+            {contactPage.today}
+          </span>
+        </dt>
+        <dd>
+          {row.time}
+          {row.note && !compact && <small>{row.note}</small>}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .hours {
+    display: grid;
+    margin: 0;
+  }
+
+  .hours__row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    transition: background-color 0.3s ease;
+  }
+
+  /* A thin line between days, inset like the text. */
+  .hours__row + .hours__row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 1rem;
+    height: 1px;
+    background: var(--s-line);
+  }
+
+  .hours dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+  }
+
+  .hours dd {
+    display: grid;
+    justify-items: end;
+    margin: 0 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .hours dd small {
+    font-size: 0.8125rem;
+    color: var(--s-ink-soft);
+  }
+
+  .hours__row.is-closed dd {
+    color: var(--s-ink-soft);
+  }
+
+  .hours__today {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--s-coral);
+    color: var(--s-forest);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Today's line stands out; the lines around it disappear. */
+  .hours__row:global(.is-today) {
+    background: var(--s-mint);
+  }
+
+  .hours__row:global(.is-today)::before,
+  .hours__row:global(.is-today) + .hours__row::before {
+    display: none;
+  }
+
+  /* ---------- Footer version, on the dark ground ---------- */
+  .hours--compact .hours__row {
+    padding: 0.55rem 0;
+    border-radius: 0;
+  }
+
+  .hours--compact .hours__row + .hours__row::before {
+    left: 0;
+    right: 0;
+    background: var(--s-line-dark);
+  }
+
+  .hours--compact dt {
+    font-weight: 500;
+  }
+
+  .hours--compact .hours__row.is-closed dd {
+    color: var(--s-on-dark-soft);
+  }
+
+  .hours--compact .hours__row:global(.is-today) {
+    background: none;
+  }
+
+  .hours--compact .hours__row + .hours__row:global(.is-today)::before,
+  .hours--compact .hours__row:global(.is-today) + .hours__row::before {
+    display: block;
+  }
+
+  .hours--compact .hours__row:global(.is-today) dt {
+    color: var(--s-sun);
+  }
+
+  .hours--compact .hours__today {
+    display: none;
+  }
+</style>

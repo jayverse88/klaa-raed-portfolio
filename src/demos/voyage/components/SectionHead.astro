@@ -1,0 +1,51 @@
+---
+/** Section opening: eyebrow, title (words between asterisks in italics), optional text and link. */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { emphasis } from '../../shared/emphasis';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  link?: { href: string; text: string };
+  id?: string;
+}
+
+const { eyebrow, title, text, link, id } = Astro.props;
+---
+
+<div class="section-head" data-appear>
+  <div class="section-head__text">
+    <p class="v-eyebrow">{eyebrow}</p>
+    <h2 class="v-h2" id={id} set:html={emphasis(title)} />
+    {text && <p class="v-lead">{text}</p>}
+  </div>
+  {
+    link && (
+      <a class="v-link" href={link.href}>
+        {link.text}
+        <DemoIcon name="arrow" />
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .section-head__text {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .section-head :global(.v-h2) {
+    max-width: 16ch;
+  }
+</style>

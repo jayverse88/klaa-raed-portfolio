@@ -1,0 +1,141 @@
+---
+/**
+ * Choose a country, see what delivery costs and when it arrives.
+ * The page shows the delays in days; the script adds the real dates
+ * (they depend on the day the page is opened) and remembers the country.
+ */
+import { shippingTexts as t } from '../content';
+import { countries, DEFAULT_COUNTRY, findCountry, methods, zones, type MethodId } from '../data/shipping';
+import { formatPrice } from '../format';
+
+interface Props {
+  /** A smaller version, for the product page. */
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className } = Astro.props;
+const country = findCountry(DEFAULT_COUNTRY)!;
+const ids = Object.keys(methods) as MethodId[];
+const fieldId = `ship-${compact ? 'compact' : 'full'}`;
+---
+
+<div class:list={['ship', { 'ship--compact': compact }, className]} data-ship>
+  <label class="w-field ship__country" for={fieldId}>
+    <span>{t.country}</span>
+    <select class="w-input" id={fieldId} data-ship-country>
+      {
+        countries.map((option) => (
+          <option value={option.code} selected={option.code === country.code}>
+            {option.name}
+          </option>
+        ))
+      }
+    </select>
+  </label>
+
+  <ul class="ship__methods">
+    {
+      ids.map((id) => {
+        const rate = zones[country.zone][id];
+        return (
+          <li class="ship__method" data-ship-method={id}>
+            <span class="ship__name">{t[id]}</span>
+            {!compact && <span class="ship__line">{methods[id].line}</span>}
+            <span class="ship__when" data-ship-when>
+              {rate.days[0]} {t.between} {rate.days[1]} {t.days}
+            </span>
+            <span class="ship__price" data-ship-price>
+              {formatPrice(rate.price)}
+            </span>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="ship__free" data-ship-free>{t.freeFrom}</p>
+</div>
+
+<style>
+  .ship {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .ship__methods {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .ship__method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-radius);
+    background: rgb(16 22 58 / 0.5);
+  }
+
+  .ship__name {
+    font: 700 1.05rem/1.3 var(--w-display);
+  }
+
+  .ship__line {
+    grid-column: 1;
+    color: var(--w-mist);
+    font-size: 0.85rem;
+  }
+
+  .ship__when {
+    grid-column: 1;
+    color: var(--w-sand-soft);
+    font-size: 0.95rem;
+  }
+
+  .ship__price {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--w-ember);
+    font: 700 1.05rem/1.3 var(--w-display);
+    text-align: right;
+  }
+
+  .ship__free {
+    color: var(--w-mist);
+    font-size: 0.875rem;
+  }
+
+  .ship__free::before {
+    content: '';
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.6rem;
+    border-radius: 50%;
+    background: var(--w-amber);
+    box-shadow: 0 0 10px 2px var(--w-glow);
+    vertical-align: 0.1em;
+  }
+
+  .ship--compact {
+    gap: 0.9rem;
+  }
+
+  .ship--compact .ship__method {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+  }
+
+  .ship--compact .ship__name {
+    font-size: 0.95rem;
+  }
+
+  .ship--compact .ship__when {
+    font-size: 0.875rem;
+  }
+
+  .ship--compact .ship__price {
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/** Darb Voyages mark: a pointed arch with a path running through it, then the name. */
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const [first, ...rest] = name.split(' ');
+---
+
+<span class="logo">
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path class="logo__arch" d="M7 29V16.5A14 14 0 0 1 16 3.4A14 14 0 0 1 25 16.5V29"></path>
+    <path class="logo__path" d="M16 29v-4M16 21v-4"></path>
+  </svg>
+  <span class="logo__name">
+    <span class="logo__first">{first}</span>
+    <span class="logo__rest">{rest.join(' ')}</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .logo svg {
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .logo__arch {
+    stroke: var(--v-accent);
+  }
+
+  .logo__path {
+    stroke: currentColor;
+  }
+
+  .logo__name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .logo__first {
+    font-family: var(--v-serif);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .logo__rest {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>

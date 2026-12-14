@@ -1,0 +1,80 @@
+---
+/**
+ * Page transition: a dark curtain carrying the page name, like a film title card.
+ * Leaving a page, the transitions script drops it from the top. On arrival it covers the page and lifts (pure CSS).
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="curtain" aria-hidden="true">
+  <p class="curtain__label" data-curtain-label>{label}</p>
+</div>
+
+<style>
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding-inline: var(--gutter);
+    background: var(--color-night);
+    color: var(--color-on-night);
+    transform: translateY(-100%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .curtain__label {
+    font-size: var(--text-h2);
+    font-weight: 760;
+    font-stretch: 108%;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  :global(.is-arriving) .curtain {
+    visibility: visible;
+    transform: none;
+    animation: curtain-lift 0.85s var(--ease-in-out) 0.15s forwards;
+  }
+
+  :global(.is-arriving) .curtain__label {
+    animation: label-leave 0.6s var(--ease-in-out) 0.1s forwards;
+  }
+
+  :global(.is-leaving) .curtain {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.6s var(--ease-in-out);
+  }
+
+  :global(.is-leaving) .curtain__label {
+    animation: label-enter 0.6s var(--ease-out) 0.25s both;
+  }
+
+  @keyframes curtain-lift {
+    to {
+      transform: translateY(-100%);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes label-leave {
+    to {
+      opacity: 0;
+      transform: translateY(-1.5rem);
+    }
+  }
+
+  @keyframes label-enter {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+</style>

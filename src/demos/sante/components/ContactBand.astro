@@ -1,0 +1,120 @@
+---
+/** The closing band of most pages: a question? Call the practice. */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Photo from './Photo.astro';
+import Sparkle from './Sparkle.astro';
+import { richText } from '../text';
+import { contactBand, site } from '../content';
+---
+
+<section class="band s-panel" aria-labelledby="contact-band-title">
+  <Sparkle class="band__star band__star--big" />
+  <Sparkle class="band__star band__star--small" />
+  <div class="s-container band__inner" data-appear>
+    <div class="band__text">
+      <div class="s-frame s-frame--round band__photo">
+        <Photo name="smile-family" alt={contactBand.imageAlt} sizes="9rem" />
+      </div>
+      <h2 class="s-h2" id="contact-band-title" set:html={richText(contactBand.title)} />
+      <p class="s-lead">{contactBand.text}</p>
+    </div>
+    <div class="band__actions">
+      <p class="band__phone">{site.phone}</p>
+      <div class="band__buttons">
+        <button class="s-button s-button--dark" type="button" data-demo-action>
+          <DemoIcon name="phone" />
+          {contactBand.call}
+        </button>
+        <button class="s-button s-button--white" type="button" data-demo-action>
+          <DemoIcon name="whatsapp" />
+          {contactBand.whatsapp}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: var(--s-inset);
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    background:
+      radial-gradient(circle at 85% 20%, rgb(255 217 160 / 0.55), transparent 40%),
+      var(--s-mint);
+  }
+
+  .band :global(.band__star) {
+    position: absolute;
+    color: var(--s-coral);
+    pointer-events: none;
+  }
+
+  .band :global(.band__star--big) {
+    top: 2.2rem;
+    right: 6%;
+    width: 2.6rem;
+    height: 2.6rem;
+    animation: s-twinkle 5s ease-in-out infinite;
+  }
+
+  .band :global(.band__star--small) {
+    top: 5.5rem;
+    right: calc(6% + 3.4rem);
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--s-ink);
+    animation: s-twinkle 5s ease-in-out 1.2s infinite;
+  }
+
+  .band__inner {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: end;
+    gap: 2.5rem 4rem;
+  }
+
+  .band__text {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  /* A round photo of a happy family, framed in white like a sticker. */
+  .band__photo {
+    width: clamp(6rem, 4rem + 5vw, 8.5rem);
+    aspect-ratio: 1;
+    margin-bottom: 0.4rem;
+    border: 6px solid var(--s-surface);
+    box-shadow: var(--s-shadow);
+    transform: rotate(-4deg);
+  }
+
+  .band__actions {
+    display: grid;
+    justify-items: start;
+    gap: 1.3rem;
+  }
+
+  .band__phone {
+    font-family: var(--s-serif);
+    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .band__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 54rem) {
+    .band__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import Button from './Button.astro';
+import SplitWords from './SplitWords.astro';
+import { site } from '../data/site';
+import { getDictionary, routes, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+---
+
+<section class="cta section" aria-labelledby="cta-title">
+  <div class="container cta__inner">
+    <SplitWords as="h2" id="cta-title" class="display cta__title" text={t.cta.title} data-reveal-words />
+    <div class="cta__side">
+      <p class="lead" data-reveal>{t.cta.text}</p>
+      <div class="cta__actions" data-reveal>
+        <Button href={site.whatsapp.link} external icon="whatsapp">{t.cta.whatsapp}</Button>
+        <Button href={`mailto:${site.email}`} variant="ghost" icon="mail">{t.cta.email}</Button>
+        <Button href={`${routes.contact[lang]}#form`} variant="ghost" data-label={t.nav.contact}>{t.cta.form}</Button>
+      </div>
+      <dl class="cta__details" data-reveal>
+        <div>
+          <dt class="label">WhatsApp</dt>
+          <dd>{site.whatsapp.display}</dd>
+        </div>
+        <div>
+          <dt class="label">E-mail</dt>
+          <dd>{site.email}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: end;
+  }
+
+  .cta__side {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .cta__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .cta__details div {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .cta__details dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  @media (max-width: 56rem) {
+    .cta__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

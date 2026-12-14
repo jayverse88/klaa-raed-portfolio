@@ -1,0 +1,36 @@
+---
+/** A screenshot shown inside a phone outline. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  class?: string;
+}
+
+const { src, alt, class: className } = Astro.props;
+---
+
+<div class:list={['phone', className]}>
+  <Image src={src} alt={alt} widths={[390, 780, 1170]} sizes="(min-width: 56rem) 22rem, 70vw" />
+</div>
+
+<style>
+  .phone {
+    max-width: 22rem;
+    padding: 0.6rem;
+    border-radius: 2.2rem;
+    background: var(--color-night);
+    box-shadow: 0 2.5rem 4rem -1.5rem rgb(21 21 21 / 0.35);
+  }
+
+  .phone :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 844;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 1.7rem;
+  }
+</style>

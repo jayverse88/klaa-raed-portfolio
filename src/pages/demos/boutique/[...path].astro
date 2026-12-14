@@ -1,0 +1,34 @@
+---
+/** Every page of the Wahat demo, a fictional shop of Algerian fine foods (English only). */
+import type { GetStaticPaths } from 'astro';
+import Basket from '../../../demos/boutique/views/Basket.astro';
+import Checkout from '../../../demos/boutique/views/Checkout.astro';
+import Home from '../../../demos/boutique/views/Home.astro';
+import Product from '../../../demos/boutique/views/Product.astro';
+import Shop from '../../../demos/boutique/views/Shop.astro';
+import Story from '../../../demos/boutique/views/Story.astro';
+import { products } from '../../../demos/boutique/data/products';
+import { pages, productLink, toPathParam, type PageKey } from '../../../demos/boutique/routes';
+
+export const getStaticPaths = (() => [
+  ...(Object.keys(pages) as PageKey[]).map((page) => ({ params: { path: toPathParam(pages[page]) }, props: { page } })),
+  ...products.map((product) => ({
+    params: { path: toPathParam(productLink(product.slug)) },
+    props: { page: 'product' as const, slug: product.slug },
+  })),
+]) satisfies GetStaticPaths;
+
+interface Props {
+  page: PageKey | 'product';
+  slug?: string;
+}
+
+const { page, slug } = Astro.props;
+---
+
+{page === 'home' && <Home />}
+{page === 'shop' && <Shop />}
+{page === 'product' && slug && <Product slug={slug} />}
+{page === 'basket' && <Basket />}
+{page === 'checkout' && <Checkout />}
+{page === 'story' && <Story />}

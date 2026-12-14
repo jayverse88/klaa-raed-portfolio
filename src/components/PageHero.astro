@@ -1,0 +1,37 @@
+---
+/** Opening of every inner page: label, big title rising word by word, optional lead, then any extra content. */
+import SplitWords from './SplitWords.astro';
+
+interface Props {
+  label: string;
+  title: string;
+  lead?: string;
+}
+
+const { label, title, lead } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <p class="label load-fade" style="--order: 0">{label}</p>
+    <SplitWords as="h1" class="display page-hero__title load-words" text={title} />
+    {lead && <p class="lead load-fade" style="--order: 1">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-top: calc(var(--header-height) + clamp(4rem, 12vh, 8rem));
+    padding-bottom: clamp(3rem, 8vh, 5.5rem);
+  }
+
+  .page-hero__inner {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .page-hero__title {
+    max-width: 17ch;
+  }
+</style>

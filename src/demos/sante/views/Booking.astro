@@ -1,0 +1,1166 @@
+---
+import Layout from '../Layout.astro';
+import CareIcon from '../components/CareIcon.astro';
+import PageHero from '../components/PageHero.astro';
+import Sparkle from '../components/Sparkle.astro';
+import DemoIcon from '../../shared/DemoIcon.astro';
+import { care } from '../data/care';
+import { bookingPage, meta, site } from '../content';
+import { formatCarePrice, formatDuration, formatTime } from '../format';
+
+const { summary, success } = bookingPage;
+/** Every half hour of the opening hours, for the plain form shown when scripts are off. */
+const fallbackTimes = Array.from({ length: 18 }, (_, index) => {
+  const minutes = 540 + index * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+});
+---
+
+<Layout title={meta.booking.title} description={meta.booking.description} current="booking">
+  <PageHero eyebrow={bookingPage.eyebrow} title={bookingPage.title} text={bookingPage.text} />
+
+  <section class="booking" id="rdv" aria-label={bookingPage.eyebrow} data-booking-section>
+    <div class="s-container booking__inner">
+      <div class="flow" data-flow>
+        <ol class="progress" aria-hidden="true">
+          {
+            bookingPage.steps.map((step, index) => (
+              <li data-progress-step>
+                <span class="progress__dot">
+                  <span class="progress__number">{index + 1}</span>
+                  <DemoIcon name="check" class="progress__check" />
+                </span>
+                <span class="progress__label">{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="s-visually-hidden" aria-live="polite" data-step-status></p>
+
+        <form
+          class="form"
+          action="#rdv"
+          data-booking
+          data-step-of={JSON.stringify(bookingPage.steps.map((step, index) => `${bookingPage.stepOf(index + 1, 3)}\u00a0: ${step}`))}
+        >
+          <!-- ---------- 1. The treatment ---------- -->
+          <fieldset class="step" data-step>
+            <legend class="step__legend">{bookingPage.care}</legend>
+            <div class="cares">
+              {
+                care.map((item) => (
+                  <label class="choice">
+                    <input type="radio" name="care" value={item.id} required />
+                    <span class="choice__box">
+                      <span class="s-badge choice__badge">
+                        <CareIcon name={item.icon} />
+                      </span>
+                      <span class="choice__text">
+                        <span class="choice__name">{item.name}</span>
+                        <span class="choice__meta">
+                          {formatDuration(item.duration)} · {formatCarePrice(item)}
+                        </span>
+                      </span>
+                      <span class="choice__tick" aria-hidden="true">
+                        <DemoIcon name="check" />
+                      </span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="step__error" role="alert" data-error="care" hidden>
+              {bookingPage.errors.care}
+            </p>
+          </fieldset>
+
+          <!-- ---------- 2. The day and the time ---------- -->
+          <fieldset class="step" data-step>
+            <legend class="step__legend">{bookingPage.steps[1]}</legend>
+
+            <div class="slots" data-slots hidden>
+              <div class="slots__head">
+                <p class="slots__title" id="days-title">{bookingPage.day}</p>
+                <div class="slots__nav">
+                  <button class="slots__arrow" type="button" data-days-prev aria-label={bookingPage.previous}>
+                    <DemoIcon name="arrow-left" />
+                  </button>
+                  <button class="slots__arrow" type="button" data-days-next aria-label={bookingPage.next}>
+                    <DemoIcon name="arrow" />
+                  </button>
+                </div>
+              </div>
+              <div class="days" role="radiogroup" aria-labelledby="days-title" data-days></div>
+
+              <p class="slots__title slots__title--times" id="times-title">{bookingPage.time}</p>
+              <div class="times" role="radiogroup" aria-labelledby="times-title" data-times></div>
+            </div>
+
+            <!-- Shown only when scripts are off: a plain date and time. -->
+            <div class="fallback" data-fallback>
+              <div class="s-field">
+                <label class="s-label" for="booking-date">{bookingPage.date}</label>
+                <input class="s-input" id="booking-date" name="date" type="date" required />
+              </div>
+              <div class="s-field">
+                <label class="s-label" for="booking-time">{bookingPage.hour}</label>
+                <select class="s-input" id="booking-time" name="time" required>
+                  {fallbackTimes.map((time) => <option value={time}>{formatTime(time)}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <p class="step__error" role="alert" data-error="slot" hidden></p>
+          </fieldset>
+
+          <!-- ---------- 3. Contact details ---------- -->
+          <fieldset class="step" data-step>
+            <legend class="step__legend">{bookingPage.contact}</legend>
+            <div class="fields">
+              <div class="s-field">
+                <label class="s-label" for="booking-name">{bookingPage.name}</label>
+                <input class="s-input" id="booking-name" name="name" type="text" autocomplete="name" required />
+              </div>
+              <div class="s-field">
+                <label class="s-label" for="booking-phone">{bookingPage.phone}</label>
+                <input
+                  class="s-input"
+                  id="booking-phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  pattern="[0-9 +.\-]{9,16}"
+                  required
+                />
+              </div>
+              <div class="s-field fields__wide">
+                <label class="s-label" for="booking-email">
+                  {bookingPage.email} <small>({bookingPage.optional})</small>
+                </label>
+                <input class="s-input" id="booking-email" name="email" type="email" autocomplete="email" />
+              </div>
+              <fieldset class="first fields__wide">
+                <legend class="s-label">{bookingPage.first}</legend>
+                <div class="first__pills">
+                  <label class="s-pill">
+                    <input type="radio" name="first" value="yes" checked />
+                    <span>{bookingPage.yes}</span>
+                  </label>
+                  <label class="s-pill">
+                    <input type="radio" name="first" value="no" />
+                    <span>{bookingPage.no}</span>
+                  </label>
+                </div>
+              </fieldset>
+              <div class="s-field fields__wide">
+                <label class="s-label" for="booking-note">{bookingPage.note}</label>
+                <textarea class="s-input" id="booking-note" name="note" rows="3"></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button class="s-button s-button--outline actions__back" type="button" data-back hidden>
+              <DemoIcon name="arrow-left" />
+              {bookingPage.back}
+            </button>
+            <button class="s-button s-button--dark" type="button" data-next hidden>
+              {bookingPage.continue}
+              <DemoIcon name="arrow" />
+            </button>
+            <button class="s-button s-button--primary" type="submit" data-submit>
+              {bookingPage.submit}
+              <DemoIcon name="check" />
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ---------- The appointment, as it builds up ---------- -->
+      <aside class="summary" aria-labelledby="summary-title" data-summary>
+        <div class="summary__card">
+          <h2 class="summary__title" id="summary-title">{summary.title}</h2>
+          <div class="summary__care">
+            <span class="s-badge summary__badge">
+              <span class="summary__icon summary__icon--empty" data-summary-icon="">
+                <Sparkle />
+              </span>
+              {
+                care.map((item) => (
+                  <span class="summary__icon" data-summary-icon={item.id} hidden>
+                    <CareIcon name={item.icon} />
+                  </span>
+                ))
+              }
+            </span>
+            <p class="summary__name is-empty" data-summary-care>{summary.empty}</p>
+          </div>
+          <dl class="summary__list">
+            <div>
+              <dt>{summary.day}</dt>
+              <dd class="is-empty" data-summary-day>{summary.empty}</dd>
+            </div>
+            <div>
+              <dt>{summary.time}</dt>
+              <dd class="is-empty" data-summary-time>{summary.empty}</dd>
+            </div>
+            <div data-summary-row hidden>
+              <dt>{summary.duration}</dt>
+              <dd data-summary-duration></dd>
+            </div>
+            <div data-summary-row hidden>
+              <dt>{summary.price}</dt>
+              <dd data-summary-price></dd>
+            </div>
+          </dl>
+          <p class="summary__help">
+            {bookingPage.question} <strong>{site.phone}</strong>
+          </p>
+        </div>
+      </aside>
+
+      <!-- ---------- Confirmation ---------- -->
+      <div class="done" data-done hidden tabindex="-1">
+        <div class="ticket">
+          <div class="ticket__date" aria-hidden="true">
+            <span class="ticket__month" data-done-month></span>
+            <span class="ticket__day" data-done-day></span>
+            <span class="ticket__weekday" data-done-weekday></span>
+          </div>
+          <div class="ticket__body">
+            <h2 class="ticket__ok">
+              <span class="ticket__check"><DemoIcon name="check" /></span>
+              {success.title}
+            </h2>
+            <p class="ticket__when" data-done-when></p>
+            <p class="ticket__care" data-done-care></p>
+            <p class="ticket__place">
+              <DemoIcon name="pin" />
+              {site.name}, {site.place}
+            </p>
+            <p class="ticket__ref">
+              {success.reference} <strong data-done-ref></strong>
+            </p>
+          </div>
+          <Sparkle class="ticket__star" />
+        </div>
+        <p class="done__text">{success.text}</p>
+        <div class="done__actions">
+          <button class="s-button s-button--dark" type="button" data-demo-action={success.calendarNote}>
+            <DemoIcon name="calendar" />
+            {success.calendar}
+          </button>
+          <button class="s-button s-button--outline" type="button" data-restart>{success.restart}</button>
+        </div>
+        <p class="done__note">{success.demoNote}</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { initBooking } from '../scripts/booking';
+
+  initBooking();
+</script>
+
+<style>
+  .booking {
+    padding-bottom: var(--s-section);
+    scroll-margin-top: 7rem;
+  }
+
+  .booking__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+    gap: 2rem clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .flow {
+    padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    border-radius: var(--s-radius-lg);
+    background: var(--s-surface);
+    box-shadow: var(--s-shadow);
+  }
+
+  /* ---------- Progress ---------- */
+  .progress {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 2.25rem;
+  }
+
+  :global(.demo-js) .progress {
+    display: grid;
+  }
+
+  .progress li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: var(--s-text-small);
+    font-weight: 650;
+    color: var(--s-ink-soft);
+  }
+
+  /* A line runs from each step to the next. */
+  .progress li:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    margin-right: 0.75rem;
+    border-radius: 2px;
+    background: var(--s-line);
+    transition: background-color 0.4s ease;
+  }
+
+  .progress__dot {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border: 1.5px solid var(--s-line-strong);
+    border-radius: 50%;
+    font-weight: 700;
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .progress__dot > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .progress :global(.progress__check) {
+    width: 1.1rem;
+    height: 1.1rem;
+    stroke-width: 2.4;
+    opacity: 0;
+  }
+
+  .progress__label {
+    white-space: nowrap;
+  }
+
+  .progress li:global(.is-current) {
+    color: var(--s-ink);
+  }
+
+  .progress li:global(.is-current) .progress__dot {
+    border-color: var(--s-coral);
+    background: var(--s-coral);
+    color: var(--s-forest);
+  }
+
+  .progress li:global(.is-done) {
+    color: var(--s-ink);
+  }
+
+  .progress li:global(.is-done)::after {
+    background: var(--s-mint-strong);
+  }
+
+  .progress li:global(.is-done) .progress__dot {
+    border-color: var(--s-mint);
+    background: var(--s-mint);
+  }
+
+  .progress li:global(.is-done) .progress__number {
+    opacity: 0;
+  }
+
+  .progress li:global(.is-done) :global(.progress__check) {
+    opacity: 1;
+  }
+
+  /* ---------- Steps ---------- */
+  .step {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .step + .step {
+    margin-top: 2.5rem;
+  }
+
+  /* With scripts on, one step at a time. */
+  .form:global(.is-wizard) .step:not(:global(.is-current)) {
+    display: none;
+  }
+
+  .form:global(.is-wizard) .step + .step {
+    margin-top: 0;
+  }
+
+  .form:global(.is-wizard) .step:global(.is-current) {
+    animation: step-in 0.55s var(--s-ease) both;
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateX(1.25rem);
+    }
+  }
+
+  .step__legend {
+    margin-bottom: 1.5rem;
+    padding: 0;
+    font-family: var(--s-serif);
+    font-size: var(--s-text-h3);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 450;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .step__error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    background: var(--s-coral-soft);
+    color: var(--s-alert);
+    font-size: var(--s-text-small);
+    font-weight: 650;
+  }
+
+  /* ---------- 1. Treatment cards ---------- */
+  .cares {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .choice {
+    position: relative;
+    display: grid;
+  }
+
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .choice__box {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+    border: 1.5px solid var(--s-line);
+    border-radius: 20px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .choice__box:hover {
+    border-color: var(--s-ink);
+  }
+
+  .choice :global(.choice__badge) {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .choice__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 0.1rem;
+  }
+
+  .choice__name {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .choice__meta {
+    font-size: 0.8125rem;
+    color: var(--s-ink-soft);
+  }
+
+  .choice__tick {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    flex: none;
+    border: 1.5px solid var(--s-line-strong);
+    border-radius: 50%;
+    color: transparent;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.4s var(--s-bounce);
+  }
+
+  .choice__tick :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2.6;
+  }
+
+  .choice input:checked + .choice__box {
+    border-color: var(--s-ink);
+    background: var(--s-mint);
+    box-shadow: inset 0 0 0 1px var(--s-ink);
+  }
+
+  .choice input:checked + .choice__box :global(.choice__badge) {
+    background: var(--s-surface);
+  }
+
+  .choice input:checked + .choice__box .choice__tick {
+    border-color: var(--s-ink);
+    background: var(--s-ink);
+    color: var(--s-on-dark);
+    transform: scale(1.1);
+  }
+
+  .choice input:focus-visible + .choice__box {
+    outline: 2px solid var(--s-coral-strong);
+    outline-offset: 2px;
+  }
+
+  /* ---------- 2. Days and times ---------- */
+  .slots__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .slots__title {
+    font-weight: 700;
+  }
+
+  .slots__title--times {
+    margin: 2rem 0 0.9rem;
+  }
+
+  .slots__nav {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .slots__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 1.5px solid var(--s-line-strong);
+    border-radius: 50%;
+    background: var(--s-surface);
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .slots__arrow:hover:not(:disabled) {
+    border-color: var(--s-ink);
+  }
+
+  .slots__arrow:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+
+  .slots__arrow :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  /* The strip fades at the edges where more days are waiting (classes set by the script). */
+  .days {
+    --fade-start: 0px;
+    --fade-end: 0px;
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.3rem;
+    margin: -0.3rem;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.3rem;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+
+  .days:global(.has-before) {
+    --fade-start: 3rem;
+  }
+
+  .days:global(.has-after) {
+    --fade-end: 3rem;
+  }
+
+  .days::-webkit-scrollbar {
+    display: none;
+  }
+
+  .days :global(.day) {
+    position: relative;
+    flex: 0 0 4.9rem;
+    scroll-snap-align: start;
+  }
+
+  .days :global(.day input),
+  .times :global(.time input) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .days :global(.day__box) {
+    display: grid;
+    justify-items: center;
+    gap: 0.05rem;
+    padding: 0.75rem 0.25rem 0.7rem;
+    border: 1.5px solid var(--s-line);
+    border-radius: 18px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .days :global(.day__box:hover) {
+    border-color: var(--s-ink);
+  }
+
+  .days :global(.day__weekday),
+  .days :global(.day__month) {
+    font-size: 0.75rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .days :global(.day__number) {
+    font-family: var(--s-serif);
+    font-size: 1.6rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 450;
+    line-height: 1.15;
+  }
+
+  .days :global(.day__count) {
+    margin-top: 0.3rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--s-mint);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .days :global(input:checked + .day__box) {
+    border-color: var(--s-ink);
+    background: var(--s-ink);
+    color: var(--s-on-dark);
+  }
+
+  .days :global(input:checked + .day__box .day__count) {
+    background: var(--s-coral);
+    color: var(--s-forest);
+  }
+
+  .days :global(input:focus-visible + .day__box) {
+    outline: 2px solid var(--s-coral-strong);
+    outline-offset: 2px;
+  }
+
+  .days :global(input:disabled + .day__box) {
+    cursor: default;
+    border-style: dashed;
+    color: var(--s-ink-soft);
+  }
+
+  .days :global(input:disabled + .day__box .day__count) {
+    background: var(--s-bg);
+  }
+
+  .times {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .times :global(.times__group) {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .times :global(.times__label) {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--s-ink-soft);
+  }
+
+  .times :global(.times__list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .times :global(.time span) {
+    min-width: 5.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .times :global(.time input:disabled + span) {
+    border-style: dashed;
+    color: rgb(84 106 100 / 0.7);
+    text-decoration: line-through;
+    cursor: default;
+  }
+
+  .times :global(.time input:disabled + span:hover) {
+    border-color: var(--s-line-strong);
+  }
+
+  .times :global(.times__empty) {
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    background: var(--s-bg);
+    color: var(--s-ink-soft);
+  }
+
+  .fallback {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* ---------- 3. Contact details ---------- */
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.15rem 1rem;
+  }
+
+  .fields__wide {
+    grid-column: 1 / -1;
+  }
+
+  .first {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .first legend {
+    margin-bottom: 0.6rem;
+    padding: 0;
+  }
+
+  .first__pills {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* ---------- Buttons under the steps ---------- */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--s-line);
+  }
+
+  .actions > :global(.s-button:not(.actions__back)) {
+    margin-left: auto;
+  }
+
+  /* ---------- Summary ---------- */
+  .summary {
+    position: sticky;
+    top: 7rem;
+  }
+
+  .summary__card {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    border-radius: var(--s-radius-lg);
+    background: var(--s-mint);
+  }
+
+  .summary__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--s-ink-soft);
+  }
+
+  .summary__care {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .summary :global(.summary__badge) {
+    background: var(--s-surface);
+  }
+
+  .summary__badge > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .summary :global(.summary__icon) {
+    display: grid;
+    place-items: center;
+    width: 58%;
+    height: 58%;
+  }
+
+  .summary :global(.summary__icon svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .summary :global(.summary__icon--empty svg) {
+    width: 72%;
+    height: 72%;
+    color: var(--s-coral);
+  }
+
+  .summary__name {
+    font-family: var(--s-serif);
+    font-size: 1.35rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 480;
+    line-height: 1.2;
+  }
+
+  .summary__list {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid rgb(18 48 43 / 0.12);
+  }
+
+  .summary__list div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid rgb(18 48 43 / 0.12);
+  }
+
+  .summary__list dt {
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  .summary__list dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .summary :global(.is-empty) {
+    font-weight: 450;
+    color: var(--s-ink-soft);
+  }
+
+  .summary__name:global(.is-empty) {
+    font-family: var(--s-font);
+    font-size: 1rem;
+  }
+
+  .summary__help {
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  .summary__help strong {
+    color: var(--s-ink);
+    white-space: nowrap;
+  }
+
+  /* ---------- Confirmation: the appointment card ---------- */
+  .booking:global(.is-done) .flow,
+  .booking:global(.is-done) .summary {
+    display: none;
+  }
+
+  .done {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: center;
+    gap: 1.5rem;
+    max-width: 44rem;
+    margin-inline: auto;
+    text-align: center;
+    outline: none;
+  }
+
+  .ticket {
+    position: relative;
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--s-radius-lg);
+    background: var(--s-surface);
+    box-shadow: var(--s-shadow-lift);
+    text-align: left;
+    animation: s-rise 0.8s var(--s-ease) both;
+  }
+
+  /* A calendar page: the month on a coral band, the day in large figures. */
+  .ticket__date {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    background: var(--s-mint);
+  }
+
+  .ticket__month {
+    justify-self: stretch;
+    padding: 0.6rem;
+    background: var(--s-coral);
+    font-size: 0.8125rem;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--s-forest);
+  }
+
+  .ticket__day {
+    font-family: var(--s-serif);
+    font-size: 4.25rem;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 450;
+    line-height: 1;
+  }
+
+  .ticket__weekday {
+    font-size: var(--s-text-small);
+    font-weight: 650;
+  }
+
+  .ticket__body {
+    display: grid;
+    align-content: center;
+    gap: 0.4rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .ticket__ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--s-mint-deep);
+  }
+
+  .ticket__check {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--s-mint);
+    animation: s-pop 0.7s var(--s-bounce) 0.3s both;
+  }
+
+  .ticket__check :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    stroke-width: 2.6;
+  }
+
+  .ticket__when {
+    font-family: var(--s-serif);
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 450;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .ticket__care {
+    font-weight: 650;
+  }
+
+  .ticket__place {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--s-ink-soft);
+  }
+
+  .ticket__place :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .ticket__ref {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--s-line-strong);
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  .ticket__ref strong {
+    margin-left: 0.3rem;
+    color: var(--s-ink);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+  }
+
+  .ticket :global(.ticket__star) {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    color: var(--s-coral);
+    animation: s-pop 0.8s var(--s-bounce) 0.5s both;
+  }
+
+  .done__text {
+    max-width: 46ch;
+    color: var(--s-ink-soft);
+  }
+
+  .done__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .done__note {
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: var(--s-cream);
+    font-size: var(--s-text-small);
+    color: var(--s-ink-soft);
+  }
+
+  @media (max-width: 64rem) {
+    /* minmax(0, …): the day strip scrolls inside the card instead of widening it. */
+    .booking__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The summary moves above the steps, without the help line. */
+    .summary {
+      position: static;
+      order: -1;
+    }
+
+    .summary__card {
+      gap: 0.75rem;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .summary__list {
+      grid-template-columns: repeat(4, auto);
+      border-top: 0;
+    }
+
+    .summary__list div {
+      display: grid;
+      justify-content: start;
+      border-bottom: 0;
+      padding-block: 0.25rem;
+    }
+
+    .summary__list dd {
+      text-align: left;
+    }
+
+    .summary__title,
+    .summary__help {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .cares,
+    .fields,
+    .fallback {
+      grid-template-columns: 1fr;
+    }
+
+    /* On phones the dots and lines are enough: the step's question is written just below. */
+    .progress__label {
+      display: none;
+    }
+
+    .summary__list {
+      grid-template-columns: repeat(2, auto);
+    }
+
+    .ticket {
+      grid-template-columns: 1fr;
+    }
+
+    .ticket__date {
+      grid-template-columns: auto auto 1fr;
+      grid-template-rows: none;
+      justify-items: start;
+      gap: 0.75rem;
+      padding: 0 1.25rem 0 0;
+    }
+
+    .ticket__month {
+      align-self: stretch;
+      display: grid;
+      place-items: center;
+      padding-inline: 1rem;
+    }
+
+    .ticket__day {
+      font-size: 2.6rem;
+    }
+
+    .ticket__body {
+      padding: 1.5rem;
+    }
+
+    .actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .actions > :global(.s-button:not(.actions__back)) {
+      margin-left: 0;
+    }
+  }
+</style>

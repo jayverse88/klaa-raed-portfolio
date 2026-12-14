@@ -1,0 +1,426 @@
+@import '../../shared/reset.css';
+@import '@fontsource-variable/outfit';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+/*
+  Darb Voyages: warm sand, deep petrol ink, saffron and gold.
+  Three motifs carry the brand: the pointed arch, the eight-point star and the path (darb).
+  Everything the demo draws comes from these tokens.
+*/
+:root {
+  color-scheme: light;
+
+  --v-bg: #f4ede1;
+  --v-surface: #fbf7ef;
+  --v-sand: #ebdfca;
+  --v-sand-deep: #dccbad;
+  --v-ink: #0f3237;
+  --v-ink-soft: #4b6467;
+  --v-night: #0b2428;
+  --v-line: rgb(15 50 55 / 0.14);
+  --v-accent: #e3994a;
+  --v-accent-strong: #cf8131;
+  --v-gold: #b8873c;
+  --v-gold-light: #e7bd76;
+  --v-on-dark: #f8f2e7;
+  --v-on-dark-soft: rgb(248 242 231 / 0.7);
+  --v-line-dark: rgb(248 242 231 / 0.16);
+  --v-success: #2f7a55;
+  --v-alert: #b4472b;
+
+  --v-font: 'Outfit Variable', 'Segoe UI', system-ui, sans-serif;
+  --v-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --v-text-small: 0.875rem;
+  --v-text-body: 1.0625rem;
+  --v-text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  --v-text-h3: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  --v-text-h2: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
+  --v-text-h1: clamp(3rem, 1.6rem + 5.4vw, 6.5rem);
+
+  --v-container: 78rem;
+  --v-gutter: clamp(1.25rem, 4vw, 3rem);
+  --v-section: clamp(5rem, 3.75rem + 5.5vw, 9rem);
+  --v-radius: 14px;
+  --v-radius-lg: 26px;
+  --v-shadow: 0 1.75rem 3.5rem -2rem rgb(11 36 40 / 0.45);
+  --v-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toast-bg: var(--v-night);
+  --toast-fg: var(--v-on-dark);
+
+  /* The pointed arch: its head, drawn for a width of 100, and its height as a share of that width. */
+  --v-arch-head: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 62'%3E%3Cpath d='M0 62V60.8A62 62 0 0 1 50 0A62 62 0 0 1 100 60.8V62Z'/%3E%3C/svg%3E");
+  --v-arch-rise: 61;
+
+  /* The eight-point star lattice, in ink for light grounds and in gold for dark ones. */
+  --v-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%230f3237' stroke-opacity='.09' stroke-width='.8'%3E%3Cpath d='M16 16h24v24H16zM28 11.03 44.97 28 28 44.97 11.03 28zM28 0v11.03M56 28H44.97M28 56V44.97M0 28h11.03M0 0l16 16M56 0 40 16M56 56 40 40M0 56l16-16'/%3E%3C/g%3E%3C/svg%3E");
+  --v-lattice-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e7bd76' stroke-opacity='.09' stroke-width='.8'%3E%3Cpath d='M16 16h24v24H16zM28 11.03 44.97 28 28 44.97 11.03 28zM28 0v11.03M56 28H44.97M28 56V44.97M0 28h11.03M0 0l16 16M56 0 40 16M56 56 40 40M0 56l16-16'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body {
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--v-font);
+  font-size: var(--v-text-body);
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--v-accent-strong);
+  outline-offset: 3px;
+}
+
+/* ---------- Layout ---------- */
+.v-container {
+  width: 100%;
+  max-width: var(--v-container);
+  margin-inline: auto;
+  padding-inline: var(--v-gutter);
+}
+
+.v-section {
+  padding-block: var(--v-section);
+}
+
+/* A dark band, with the star lattice drawn faintly in gold. */
+.v-dark {
+  background: var(--v-lattice-gold) center / 56px 56px, var(--v-night);
+  color: var(--v-on-dark);
+}
+
+/* ---------- Type ---------- */
+.v-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A small diamond, the centre of the eight-point star. */
+.v-eyebrow::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border: 1.5px solid var(--v-gold);
+  transform: rotate(45deg);
+}
+
+.v-dark .v-eyebrow::before {
+  border-color: var(--v-gold-light);
+}
+
+.v-h1,
+.v-h2,
+.v-h3 {
+  font-family: var(--v-serif);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.v-h1 {
+  font-size: var(--v-text-h1);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.v-h2 {
+  font-size: var(--v-text-h2);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.v-h3 {
+  font-size: var(--v-text-h3);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.v-h1 em,
+.v-h2 em,
+.v-h3 em {
+  font-style: italic;
+}
+
+.v-dark .v-h1 em,
+.v-dark .v-h2 em {
+  color: var(--v-gold-light);
+}
+
+.v-lead {
+  max-width: 46ch;
+  font-size: var(--v-text-lead);
+  line-height: 1.55;
+  color: var(--v-ink-soft);
+}
+
+.v-dark .v-lead {
+  color: var(--v-on-dark-soft);
+}
+
+.v-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.v-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: 0.85em 1.6em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.35s var(--v-ease);
+}
+
+.v-button:hover {
+  transform: translateY(-2px);
+}
+
+.v-button svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  transition: transform 0.35s var(--v-ease);
+}
+
+.v-button:hover svg {
+  transform: translateX(0.15rem);
+}
+
+.v-button--primary {
+  background: var(--v-accent);
+  color: var(--v-ink);
+}
+
+.v-button--primary:hover {
+  background: var(--v-accent-strong);
+}
+
+.v-button--dark {
+  background: var(--v-ink);
+  color: var(--v-on-dark);
+}
+
+.v-button--dark:hover {
+  background: var(--v-night);
+}
+
+.v-button--outline {
+  border-color: var(--v-line);
+}
+
+.v-button--outline:hover {
+  border-color: var(--v-ink);
+}
+
+.v-button--light {
+  border-color: var(--v-line-dark);
+  color: var(--v-on-dark);
+}
+
+.v-button--light:hover {
+  border-color: var(--v-on-dark);
+  background: rgb(248 242 231 / 0.08);
+}
+
+.v-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid currentColor;
+  font-weight: 600;
+}
+
+.v-link svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 0.35s var(--v-ease);
+}
+
+.v-link:hover svg {
+  transform: translateX(0.25rem);
+}
+
+/* ---------- Forms ---------- */
+.v-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.v-label {
+  font-size: var(--v-text-small);
+  font-weight: 600;
+}
+
+.v-label small {
+  font-weight: 400;
+  color: var(--v-ink-soft);
+}
+
+.v-input {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid rgb(15 50 55 / 0.22);
+  border-radius: 12px;
+  background: var(--v-surface);
+  transition: border-color 0.2s ease;
+}
+
+.v-input:hover {
+  border-color: rgb(15 50 55 / 0.4);
+}
+
+.v-input:focus {
+  border-color: var(--v-ink);
+  outline: none;
+}
+
+.v-input:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 1px;
+}
+
+.v-input:user-invalid {
+  border-color: var(--v-alert);
+}
+
+textarea.v-input {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+/* ---------- Pills, used as filters and choices ---------- */
+.v-pill {
+  position: relative;
+}
+
+.v-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v-pill span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.4rem 1.05rem;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-surface);
+  font-size: var(--v-text-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.v-pill span:hover {
+  border-color: var(--v-ink);
+}
+
+.v-pill input:checked + span {
+  border-color: var(--v-ink);
+  background: var(--v-ink);
+  color: var(--v-on-dark);
+}
+
+.v-pill input:focus-visible + span {
+  outline: 2px solid var(--v-accent-strong);
+  outline-offset: 2px;
+}
+
+/* ---------- The arch ----------
+  .v-arch sets the size; its frame is cut to the shape of a pointed arch: the head is scaled
+  to the width, the straight part fills the rest. The frame measures the arch's width with
+  container units, so the head keeps its proportions whatever the height.
+*/
+.v-arch {
+  position: relative;
+  container-type: inline-size;
+}
+
+.v-arch__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--v-sand);
+  -webkit-mask:
+    var(--v-arch-head) top / 100% auto no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--v-arch-rise) * 1cqw + 1px) no-repeat;
+  mask:
+    var(--v-arch-head) top / 100% auto no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--v-arch-rise) * 1cqw + 1px) no-repeat;
+}
+
+/* ---------- The eight-point star, used as a badge around icons ---------- */
+.v-star {
+  display: grid;
+  place-items: center;
+  clip-path: polygon(
+    50% 0%,
+    64.64% 14.64%,
+    85.36% 14.64%,
+    85.36% 35.36%,
+    100% 50%,
+    85.36% 64.64%,
+    85.36% 85.36%,
+    64.64% 85.36%,
+    50% 100%,
+    35.36% 85.36%,
+    14.64% 85.36%,
+    14.64% 64.64%,
+    0% 50%,
+    14.64% 35.36%,
+    14.64% 14.64%,
+    35.36% 14.64%
+  );
+}
+
+/* ---------- Opening animations, shared by the heroes ---------- */
+@keyframes v-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* A photo rises into its arch, like a curtain going up, while the image settles. */
+@keyframes v-arch-reveal {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes v-arch-settle {
+  from {
+    transform: scale(1.18);
+  }
+}

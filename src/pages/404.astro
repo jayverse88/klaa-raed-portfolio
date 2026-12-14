@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import PageHero from '../components/PageHero.astro';
+import { getDictionary, routes } from '../i18n';
+
+const fr = getDictionary('fr');
+const en = getDictionary('en');
+---
+
+<BaseLayout lang="fr" title={fr.pages.notFound.title} description={fr.pages.notFound.description} label="404">
+  <PageHero label="404" title={fr.notFound.title} lead={fr.notFound.text}>
+    <p class="lead load-fade" style="--order: 2" lang="en">{en.notFound.title} {en.notFound.text}</p>
+    <div class="actions load-fade" style="--order: 3">
+      <Button href={routes.home.fr}>{fr.notFound.back}</Button>
+      <Button href={routes.home.en} variant="ghost" lang="en">{en.notFound.back}</Button>
+    </div>
+  </PageHero>
+</BaseLayout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

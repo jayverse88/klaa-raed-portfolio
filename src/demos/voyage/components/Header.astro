@@ -1,0 +1,222 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Logo from './Logo.astro';
+import { getDictionary } from '../i18n';
+import { pages, type PageKey } from '../routes';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+  /** The page in the menu to mark as current. */
+  current?: PageKey;
+  /** The same page in the other language. */
+  alternate: string;
+}
+
+const { lang, current, alternate } = Astro.props;
+const t = getDictionary(lang);
+const links = ['trips', 'omra', 'agency'] as const satisfies readonly PageKey[];
+---
+
+<header class="header" data-header>
+  <div class="v-container header__inner">
+    <a class="header__logo" href={pages.home[lang]} aria-label={`${t.brand.name}, ${t.nav.home}`}>
+      <Logo name={t.brand.name} />
+    </a>
+
+    <nav class="header__nav" id="v-menu" aria-label={t.nav.main} data-menu>
+      <ul class="header__links">
+        {
+          links.map((key) => (
+            <li>
+              <a href={pages[key][lang]} aria-current={key === current ? 'page' : undefined}>
+                {t.nav[key]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="v-button v-button--primary header__quote" href={`${pages.agency[lang]}#contact-form`}>{t.nav.quote}</a>
+    </nav>
+
+    <div class="header__tools">
+      <a class="header__lang" href={alternate} hreflang={lang === 'fr' ? 'en' : 'fr'} aria-label={t.nav.langLabel}>
+        {t.nav.lang}
+      </a>
+      <button
+        class="header__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="v-menu"
+        data-menu-toggle
+        data-open-label={t.nav.menu}
+        data-close-label={t.nav.close}
+      >
+        <DemoIcon name="menu" class="header__icon-open" />
+        <DemoIcon name="close" class="header__icon-close" />
+        <span class="v-visually-hidden" data-menu-label>{t.nav.menu}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Sand, slightly see-through, always readable; a thin line appears once the visitor scrolls. */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(244 237 225 / 0.95);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: box-shadow 0.35s ease;
+  }
+
+  .header:global(.is-scrolled) {
+    box-shadow: 0 1px 0 var(--v-line);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 5rem;
+  }
+
+  .header__logo {
+    margin-right: auto;
+  }
+
+  .header__nav {
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+  }
+
+  .header__links {
+    display: flex;
+    gap: 2rem;
+    font-weight: 500;
+  }
+
+  .header__links a {
+    position: relative;
+    padding-block: 0.4rem;
+  }
+
+  /* The current page is marked by a small diamond, like the eyebrows. */
+  .header__links a::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.35rem;
+    width: 0.35rem;
+    height: 0.35rem;
+    background: var(--v-accent-strong);
+    opacity: 0;
+    transform: translateX(-50%) rotate(45deg) scale(0.4);
+    transition:
+      opacity 0.3s ease,
+      transform 0.35s var(--v-ease);
+  }
+
+  .header__links a:hover::after,
+  .header__links a[aria-current='page']::after {
+    opacity: 1;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .header__quote {
+    min-height: 2.85rem;
+    padding-inline: 1.3em;
+  }
+
+  .header__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .header__lang {
+    display: grid;
+    place-items: center;
+    width: 2.85rem;
+    height: 2.85rem;
+    border: 1px solid var(--v-line);
+    border-radius: 50%;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: border-color 0.25s ease;
+  }
+
+  .header__lang:hover {
+    border-color: var(--v-ink);
+  }
+
+  .header__toggle {
+    display: none;
+    place-items: center;
+    width: 2.85rem;
+    height: 2.85rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .header__toggle :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .header__toggle :global(.header__icon-close),
+  .header__toggle[aria-expanded='true'] :global(.header__icon-open) {
+    display: none;
+  }
+
+  .header__toggle[aria-expanded='true'] :global(.header__icon-close) {
+    display: block;
+  }
+
+  /* ---------- Phones: the links fold into a panel ---------- */
+  @media (max-width: 52rem) {
+    .header__toggle {
+      display: grid;
+    }
+
+    .header__nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.5rem;
+      padding: 1rem var(--v-gutter) 2rem;
+      background: var(--v-bg);
+      box-shadow: 0 1.5rem 2rem -1.5rem rgb(11 36 40 / 0.3);
+    }
+
+    .header__nav:not(:global(.is-open)) {
+      display: none;
+    }
+
+    .header__links {
+      flex-direction: column;
+      gap: 0;
+      font-family: var(--v-serif);
+      font-size: 2rem;
+      font-weight: 400;
+    }
+
+    .header__links a {
+      display: block;
+      padding-block: 0.45rem;
+    }
+
+    .header__links a::after {
+      display: none;
+    }
+  }
+</style>

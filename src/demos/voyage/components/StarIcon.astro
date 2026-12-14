@@ -1,0 +1,29 @@
+---
+/** An icon set inside the eight-point star: the badge used for features and inclusions. */
+import DemoIcon, { type DemoIconName } from '../../shared/DemoIcon.astro';
+
+interface Props {
+  name: DemoIconName;
+}
+
+const { name } = Astro.props;
+---
+
+<span class="star-icon v-star">
+  <DemoIcon name={name} />
+</span>
+
+<style>
+  .star-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+    background: var(--v-ink);
+    color: var(--v-gold-light);
+  }
+
+  .star-icon :global(svg) {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+</style>

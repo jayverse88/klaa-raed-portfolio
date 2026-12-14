@@ -1,0 +1,217 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Logo from './Logo.astro';
+import Status from './Status.astro';
+import { nav, site } from '../content';
+import { pages, type PageKey } from '../routes';
+
+interface Props {
+  /** The page in the menu to mark as current. */
+  current?: PageKey;
+}
+
+const { current } = Astro.props;
+const links = ['care', 'practice', 'contact'] as const satisfies readonly PageKey[];
+---
+
+<header class="header" data-header>
+  <div class="s-container header__inner">
+    <a class="header__logo" href={pages.home} aria-label={`${site.name}, ${nav.home}`}>
+      <Logo name={site.name} kind={site.kind} />
+    </a>
+
+    <nav class="header__nav" id="s-menu" aria-label={nav.main} data-menu>
+      <ul class="header__links">
+        {
+          links.map((key) => (
+            <li>
+              <a href={pages[key]} aria-current={key === current ? 'page' : undefined}>
+                {nav[key]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Status class="header__status" />
+      <a class="s-button s-button--primary header__book" href={pages.booking} aria-current={current === 'booking' ? 'page' : undefined}>
+        {nav.book}
+      </a>
+    </nav>
+
+    <button
+      class="header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="s-menu"
+      data-menu-toggle
+      data-open-label={nav.menu}
+      data-close-label={nav.close}
+    >
+      <DemoIcon name="menu" class="header__icon-open" />
+      <DemoIcon name="close" class="header__icon-close" />
+      <span class="s-visually-hidden" data-menu-label>{nav.menu}</span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(246 245 240 / 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    transition: box-shadow 0.35s ease;
+  }
+
+  .header:global(.is-scrolled) {
+    box-shadow: 0 1px 0 var(--s-line);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 5.25rem;
+  }
+
+  .header__logo {
+    margin-right: auto;
+  }
+
+  .header__nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .header__links {
+    display: flex;
+    gap: 1.9rem;
+    font-weight: 600;
+  }
+
+  .header__links a {
+    position: relative;
+    display: block;
+    padding-block: 0.4rem;
+  }
+
+  /* The current page gets a small smile under its name. */
+  .header__links a::after {
+    content: '';
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: -0.15rem;
+    height: 0.45rem;
+    background: var(--s-smile) center / 100% 100% no-repeat;
+    transform: scaleX(0);
+    transition: transform 0.45s var(--s-ease);
+  }
+
+  .header__links a:hover::after,
+  .header__links a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .header :global(.header__status) {
+    padding: 0.5rem 0.95rem;
+    border: 1.5px solid var(--s-line);
+    border-radius: 999px;
+    background: var(--s-surface);
+  }
+
+  .header__book {
+    min-height: 2.9rem;
+    padding-inline: 1.3em;
+  }
+
+  .header__toggle {
+    display: none;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+    border: 1.5px solid var(--s-line-strong);
+    border-radius: 50%;
+    background: var(--s-surface);
+    cursor: pointer;
+  }
+
+  .header__toggle :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .header__toggle :global(.header__icon-close),
+  .header__toggle[aria-expanded='true'] :global(.header__icon-open) {
+    display: none;
+  }
+
+  .header__toggle[aria-expanded='true'] :global(.header__icon-close) {
+    display: block;
+  }
+
+  /* The status needs room: it leaves the header first. */
+  @media (max-width: 74rem) {
+    .header :global(.header__status) {
+      display: none;
+    }
+  }
+
+  /* ---------- Phones and tablets: everything folds into a panel ---------- */
+  @media (max-width: 56rem) {
+    .header__toggle {
+      display: grid;
+    }
+
+    .header__nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.5rem;
+      padding: 0.75rem var(--s-gutter) 2rem;
+      background: var(--s-bg);
+      box-shadow: 0 1.5rem 2rem -1.5rem rgb(14 42 37 / 0.3);
+    }
+
+    .header__nav:not(:global(.is-open)) {
+      display: none;
+    }
+
+    .header__links {
+      flex-direction: column;
+      gap: 0;
+      font-family: var(--s-serif);
+      font-size: 2rem;
+      font-weight: 420;
+      font-variation-settings: 'SOFT' 100;
+    }
+
+    .header__links a {
+      padding-block: 0.5rem;
+      border-bottom: 1px solid var(--s-line);
+    }
+
+    .header__links a::after {
+      display: none;
+    }
+
+    .header :global(.header__status) {
+      display: inline-flex;
+      justify-self: start;
+      align-self: flex-start;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .header :global(.logo__kind) {
+      display: none;
+    }
+  }
+</style>

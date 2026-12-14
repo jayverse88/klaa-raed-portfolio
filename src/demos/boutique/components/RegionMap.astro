@@ -1,0 +1,162 @@
+---
+/**
+ * Algeria drawn as a night sky: a faint dotted outline and one star for each region
+ * our products come from, joined like a constellation. Each star links to its region.
+ * Positions come from real longitudes and latitudes.
+ */
+import { products, regions, type RegionId } from '../data/products';
+import { pages } from '../routes';
+
+interface Props {
+  label: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+
+const SCALE = 34;
+const PAD = 26;
+const project = (lon: number, lat: number) => ({
+  x: Math.round((lon + 8.8) * 0.88 * SCALE + PAD),
+  y: Math.round((37.3 - lat) * SCALE + PAD),
+});
+
+/** The border, simplified: [longitude, latitude], clockwise from the Moroccan coast. */
+const border: readonly (readonly [number, number])[] = [
+  [-2.21, 35.09], [-1.86, 35.1], [-0.64, 35.7], [0.09, 35.93], [1.31, 36.51], [2.19, 36.6], [3.06, 36.77],
+  [3.91, 36.92], [5.08, 36.75], [5.77, 36.82], [6.56, 37.0], [6.9, 36.88], [7.77, 36.9], [8.62, 36.94],
+  [8.4, 36.4], [8.25, 35.2], [7.9, 34.5], [7.5, 33.9], [7.85, 33.1], [9.06, 32.1], [9.54, 30.23],
+  [9.9, 29.4], [9.85, 27.8], [9.85, 26.5], [10.25, 24.6], [11.0, 24.4], [11.55, 24.3], [11.99, 23.52],
+  [7.4, 20.85], [5.83, 19.45], [4.25, 19.15], [3.23, 19.05], [3.2, 19.8], [2.1, 20.2], [1.17, 20.74],
+  [-4.82, 25.0], [-8.67, 27.29], [-8.67, 27.67], [-7.0, 29.4], [-5.5, 29.6], [-4.6, 30.0], [-3.6, 30.9],
+  [-3.6, 31.6], [-2.9, 31.9], [-1.2, 32.1], [-1.0, 32.5], [-1.4, 32.75], [-1.7, 33.3], [-1.75, 34.0],
+  [-1.9, 34.6],
+];
+
+const outline = `M${border.map(([lon, lat]) => {
+  const { x, y } = project(lon, lat);
+  return `${x} ${y}`;
+}).join('L')}Z`;
+
+/** Where each label sits, so the stars of the north never write over each other. */
+const labels: Record<RegionId, { side: 'left' | 'right'; dy: number }> = {
+  kabylie: { side: 'left', dy: -6 },
+  bejaia: { side: 'right', dy: -10 },
+  djelfa: { side: 'left', dy: 4 },
+  biskra: { side: 'right', dy: 4 },
+  ghardaia: { side: 'right', dy: 4 },
+  tamanrasset: { side: 'right', dy: 4 },
+};
+
+const order: RegionId[] = ['kabylie', 'bejaia', 'biskra', 'ghardaia', 'tamanrasset', 'djelfa'];
+const stars = order.map((id) => {
+  const region = regions[id];
+  const { x, y } = project(region.lon, region.lat);
+  const names = products.filter((product) => product.region === id).map((product) => product.name);
+  return { id, region, x, y, names, ...labels[id] };
+});
+
+const path = `M${stars.map((star) => `${star.x} ${star.y}`).join('L')}`;
+const width = Math.max(...border.map(([lon, lat]) => project(lon, lat).x)) + PAD;
+const height = Math.max(...border.map(([lon, lat]) => project(lon, lat).y)) + PAD;
+---
+
+<svg class:list={['map', className]} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+  <path class="map__land" d={outline}></path>
+  <path class="map__line" d={path}></path>
+  {
+    stars.map((star) => (
+      <a class="map__star" href={`${pages.story}#${star.id}`} aria-label={`${star.region.name}: ${star.names.join(', ')}`}>
+        <circle class="map__halo" cx={star.x} cy={star.y} r="15" />
+        <circle class="map__dot" cx={star.x} cy={star.y} r="4.5" />
+        <text
+          x={star.side === 'left' ? star.x - 22 : star.x + 22}
+          y={star.y + star.dy}
+          text-anchor={star.side === 'left' ? 'end' : 'start'}
+        >
+          {star.region.name.toUpperCase()}
+          <tspan x={star.side === 'left' ? star.x - 22 : star.x + 22} dy="19">
+            {star.names[0]}
+            {star.names.length > 1 && ` +${star.names.length - 1}`}
+          </tspan>
+        </text>
+      </a>
+    ))
+  }
+</svg>
+
+<style>
+  .map {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .map__land {
+    fill: rgb(241 228 201 / 0.035);
+    stroke: rgb(241 228 201 / 0.4);
+    stroke-width: 1.2;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .map__line {
+    fill: none;
+    stroke: rgb(255 208 138 / 0.4);
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+    animation: map-dash 30s linear infinite;
+  }
+
+  .map__halo {
+    fill: rgb(255 190 100 / 0.16);
+    transition:
+      r 0.35s var(--w-ease),
+      fill 0.35s ease;
+  }
+
+  .map__dot {
+    fill: var(--w-ember);
+    filter: drop-shadow(0 0 6px var(--w-amber));
+  }
+
+  .map__star text {
+    fill: var(--w-sand);
+    font: 700 15px var(--w-display);
+    letter-spacing: 0.14em;
+  }
+
+  .map__star tspan {
+    fill: var(--w-mist);
+    font: 500 12.5px var(--w-font);
+    letter-spacing: 0;
+  }
+
+  .map__star:hover .map__halo,
+  .map__star:focus-visible .map__halo {
+    r: 26;
+    fill: rgb(255 190 100 / 0.3);
+  }
+
+  .map__star:focus-visible {
+    outline: none;
+  }
+
+  /* On a phone the map is small: bigger names, and the products only on the story page. */
+  @media (max-width: 40rem) {
+    .map__star text {
+      font-size: 24px;
+    }
+
+    .map__star tspan {
+      display: none;
+    }
+  }
+
+  @keyframes map-dash {
+    to {
+      stroke-dashoffset: -400;
+    }
+  }
+</style>

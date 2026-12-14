@@ -1,0 +1,55 @@
+---
+/**
+ * The treatment icons of Itri, all drawn around the same tooth (32 × 32 grid, current text colour).
+ * Shapes are written here, never taken from outside, so they are safe to insert as markup.
+ */
+import type { CareIconName } from '../data/care';
+
+const TOOTH =
+  'M10.5 5C7.2 5 5 7.6 5 11.2c0 3 1.2 5 2.1 7.4.8 2.1 1.1 4.5 1.6 6.9.4 1.6 1 2.2 1.9 2.2 1.2 0 1.6-1.1 2-3.1l.8-3.8c.3-1.4 1.2-2.1 2.6-2.1s2.3.7 2.6 2.1l.8 3.8c.4 2 .8 3.1 2 3.1.9 0 1.5-.6 1.9-2.2.5-2.4.8-4.8 1.6-6.9.9-2.4 2.1-4.4 2.1-7.4C27 7.6 24.8 5 21.5 5c-2.2 0-3.4 1.2-5.5 1.2S12.7 5 10.5 5z';
+const SPARKLE = 'M12 2c.5 4.8 2.7 7.5 10 10-7.3 2.5-9.5 5.2-10 10-.5-4.8-2.7-7.5-10-10 7.3-2.5 9.5-5.2 10-10z';
+
+/** A filled four-point sparkle, centred on (x, y), drawn `size` wide. */
+const sparkle = (x: number, y: number, size: number) => {
+  const scale = size / 20;
+  const shift = (value: number) => (value - 12 * scale).toFixed(2);
+  return `<path fill="currentColor" stroke="none" transform="translate(${shift(x)} ${shift(y)}) scale(${scale.toFixed(3)})" d="${SPARKLE}"/>`;
+};
+
+/** A smaller tooth keeps the same line weight: its stroke grows as it shrinks. */
+const tooth = (x: number, y: number, scale: number) =>
+  `<g transform="translate(${x} ${y}) scale(${scale})"><path d="${TOOTH}" stroke-width="${(1.8 / scale).toFixed(2)}"/></g>`;
+
+const icons: Record<CareIconName, string> = {
+  checkup: `${tooth(5.6, 4.6, 0.5)}<circle cx="13.6" cy="13.6" r="9.6"/><path d="M20.4 20.4l7.1 7.1"/>`,
+  cleaning: `<g transform="rotate(-40 16 16)"><path d="M3 18.6h12.5"/><path d="M15.5 17.2h12.2a1.4 1.4 0 0 1 0 2.8H15.5"/><path d="M17.5 17.2v-4.6M20.5 17.2v-4.6M23.5 17.2v-4.6M26.5 17.2v-4.6"/></g>${sparkle(8, 8, 6.5)}`,
+  filling: `<path d="${TOOTH}"/><path fill="currentColor" stroke="none" d="M16 9.2c2 0 3.6 1.2 3.6 2.9s-1.6 2.9-3.6 2.9-3.6-1.2-3.6-2.9 1.6-2.9 3.6-2.9z"/>`,
+  whitening: `${tooth(-0.6, 4.4, 0.8)}${sparkle(25.6, 6.4, 7.4)}${sparkle(28, 14.6, 3.4)}`,
+  implant:
+    '<path d="M10.5 3.5C7.2 3.5 5 6.1 5 9.7c0 1.6.4 3 .9 4.3h20.2c.5-1.3.9-2.7.9-4.3 0-3.6-2.2-6.2-5.5-6.2-2.2 0-3.4 1.2-5.5 1.2s-3.3-1.2-5.5-1.2z"/><path d="M12.5 17h7l-1.3 9.4L16 28.5l-2.2-2.1z"/><path d="M11 19.6h10M11.7 22.6h8.6M12.5 25.6h7"/>',
+  aligner:
+    '<path d="M5.6 27.5C4.6 16.4 8.6 4.5 16 4.5s11.4 11.9 10.4 23"/><path d="M11.2 27.5c-.5-8.8 1.4-17 4.8-17s5.3 8.2 4.8 17"/><path d="M5.8 21.4l5.4.3M26.2 21.4l-5.4.3M7.5 13.2l5 2.2M24.5 13.2l-5 2.2M11.4 7.4l3 4.4M20.6 7.4l-3 4.4"/>',
+  child: `<path d="${TOOTH}"/><circle cx="12.8" cy="11.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="19.2" cy="11.4" r="1.1" fill="currentColor" stroke="none"/><path d="M13 14.6c1.7 1.9 4.3 1.9 6 0"/>`,
+  urgent: `<path d="${TOOTH}"/><path d="M17.4 8.4l-3.3 4.7h4l-3.3 4.7"/>`,
+};
+
+interface Props {
+  name: CareIconName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 32 32"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icons[name]}
+/>

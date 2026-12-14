@@ -1,0 +1,135 @@
+---
+import ArabicWord from './ArabicWord.astro';
+import Logo from './Logo.astro';
+import { getDictionary } from '../i18n';
+import { pages } from '../routes';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const links = ['home', 'trips', 'omra', 'agency'] as const;
+---
+
+<footer class="footer v-dark">
+  <div class="v-container footer__grid">
+    <div class="footer__brand">
+      <Logo name={t.brand.name} />
+      <p>{t.brand.tagline}</p>
+      <p class="footer__note">{t.footer.text}</p>
+    </div>
+
+    <nav aria-label={t.footer.links}>
+      <h2 class="footer__title">{t.footer.links}</h2>
+      <ul>
+        {
+          links.map((key) => (
+            <li>
+              <a href={pages[key][lang]}>{t.nav[key]}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="footer__title">{t.footer.contact}</h2>
+      <ul>
+        <li>{t.agency.details.addressValue}</li>
+        <li>{t.agency.details.hoursValue}</li>
+        <li>contact@darb-voyages.dz</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="v-container footer__signature">
+    <ArabicWord class="footer__word" />
+    <p class="footer__meaning">{t.brand.meaning}</p>
+  </div>
+
+  <div class="v-container">
+    <p class="footer__bottom">© {new Date().getFullYear()} {t.brand.name} · {t.footer.rights}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-top: clamp(4rem, 7vw, 6rem);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .footer__brand {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    max-width: 26rem;
+  }
+
+  .footer__note,
+  .footer ul,
+  .footer__bottom,
+  .footer__meaning {
+    color: var(--v-on-dark-soft);
+  }
+
+  .footer__title {
+    margin-bottom: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-gold-light);
+  }
+
+  .footer ul {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .footer a:hover {
+    color: var(--v-on-dark);
+  }
+
+  /* The name of the agency in Arabic, large and quiet, with what it means. */
+  .footer__signature {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .footer__signature :global(.footer__word) {
+    width: min(26rem, 70%);
+    color: var(--v-gold-light);
+    opacity: 0.85;
+  }
+
+  .footer__meaning {
+    font-family: var(--v-serif);
+    font-size: 1.5rem;
+    font-style: italic;
+  }
+
+  .footer__bottom {
+    margin-top: 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--v-line-dark);
+    font-size: var(--v-text-small);
+  }
+
+  @media (max-width: 48rem) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

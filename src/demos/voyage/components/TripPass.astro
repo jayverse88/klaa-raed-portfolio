@@ -1,0 +1,235 @@
+---
+/**
+ * A trip, presented as a boarding pass: the photo, the name, then a stub with the route
+ * (airport codes), the next departure, the length and the price. The data attributes feed
+ * the filters of the trips page, which rewrites the [data-departure-*] parts.
+ */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Photo from './Photo.astro';
+import { formatPrice, formatShortDate } from '../../shared/format';
+import { getDictionary } from '../i18n';
+import { offerPath } from '../routes';
+import { airports, nextDeparture, type TripOffer } from '../data/offers';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  offer: TripOffer;
+  lang: Locale;
+}
+
+const { offer, lang } = Astro.props;
+const t = getDictionary(lang);
+const next = nextDeparture(offer);
+const months = [...new Set(offer.departures.map((departure) => departure.date.slice(0, 7)))];
+const cities = [...new Set(offer.departures.map((departure) => departure.city))];
+---
+
+<article
+  class="pass"
+  data-offer
+  data-months={months.join(' ')}
+  data-cities={cities.join(' ')}
+  data-themes={offer.themes.join(' ')}
+  data-price={offer.price}
+  data-days={offer.days}
+  data-next={next.date}
+  data-departures={JSON.stringify(offer.departures)}
+>
+  <div class="pass__media">
+    <Photo name={offer.photo.name} alt="" sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 45vw, 92vw" />
+  </div>
+
+  <div class="pass__head">
+    <p class="pass__place">{offer.place[lang]}</p>
+    <h3 class="pass__title">
+      <a href={offerPath(lang, offer.slug[lang])}>{offer.title[lang]}</a>
+    </h3>
+  </div>
+
+  <div class="pass__stub">
+    <p class="pass__route">
+      <span class="pass__end">
+        <span class="v-visually-hidden">{t.common.pass.from}</span>
+        <span class="pass__code" data-departure-code>{airports[next.city]}</span>
+        <span class="pass__city" data-departure-city>{t.common.cities[next.city]}</span>
+      </span>
+      <span class="pass__flight" aria-hidden="true"><DemoIcon name="plane" /></span>
+      <span class="pass__end pass__end--arrival">
+        <span class="v-visually-hidden">{t.common.pass.to}</span>
+        <span class="pass__code">{offer.destination.code}</span>
+        <span class="pass__city">{offer.destination.city[lang]}</span>
+      </span>
+    </p>
+    <dl class="pass__details">
+      <div>
+        <dt>{t.common.pass.date}</dt>
+        <dd><span data-departure-date data-date={next.date} data-format="short">{formatShortDate(lang, next.date)}</span></dd>
+      </div>
+      <div>
+        <dt>{t.offer.facts.duration}</dt>
+        <dd>{t.common.days(offer.days)}</dd>
+      </div>
+      <div>
+        <dt>{t.common.pass.price}</dt>
+        <dd>{formatPrice(lang, offer.price)}</dd>
+      </div>
+    </dl>
+  </div>
+</article>
+
+<style>
+  /*
+    The stub has a fixed height, so the two notches of the tear line always sit on it.
+    They are cut out of the card with two radial masks.
+  */
+  .pass {
+    --stub: 9.25rem;
+    --notch: 0.85rem;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr var(--stub);
+    height: 100%;
+    border-radius: 22px;
+    background: var(--v-surface);
+    -webkit-mask:
+      radial-gradient(circle at 0 calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+      radial-gradient(circle at 100% calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle at 0 calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+      radial-gradient(circle at 100% calc(100% - var(--stub)), transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    mask-composite: intersect;
+  }
+
+  .pass__media {
+    aspect-ratio: 16 / 11;
+    margin: 0.6rem 0.6rem 0;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .pass__media :global(.photo) {
+    transition: transform 1.1s var(--v-ease);
+  }
+
+  .pass:hover .pass__media :global(.photo) {
+    transform: scale(1.06);
+  }
+
+  .pass__head {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1.15rem 1.4rem 1.4rem;
+  }
+
+  .pass__place {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-ink-soft);
+  }
+
+  .pass__title {
+    font-family: var(--v-serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  /* The title link covers the whole pass. */
+  .pass__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .pass__stub {
+    display: grid;
+    align-content: center;
+    gap: 0.9rem;
+    margin-inline: var(--notch);
+    padding: 0 calc(1.4rem - var(--notch));
+    border-top: 2px dashed rgb(15 50 55 / 0.2);
+  }
+
+  .pass__route {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .pass__end {
+    display: grid;
+  }
+
+  .pass__end--arrival {
+    text-align: right;
+  }
+
+  .pass__code {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .pass__city {
+    font-size: 0.75rem;
+    color: var(--v-ink-soft);
+  }
+
+  /* A dotted flight line with the plane in the middle. */
+  .pass__flight {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 1.5rem;
+    color: var(--v-accent-strong);
+  }
+
+  .pass__flight::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1.5px dotted rgb(15 50 55 / 0.35);
+  }
+
+  .pass__flight :global(svg) {
+    position: relative;
+    width: 1.3rem;
+    height: 1.3rem;
+    padding: 0 0.15rem;
+    background: var(--v-surface);
+    transform: rotate(90deg);
+    box-sizing: content-box;
+  }
+
+  .pass__details {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 1rem;
+  }
+
+  .pass__details div:last-child {
+    text-align: right;
+  }
+
+  .pass__details dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--v-ink-soft);
+  }
+
+  .pass__details dd {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>

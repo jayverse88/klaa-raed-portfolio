@@ -1,0 +1,94 @@
+---
+/**
+ * Opening shown once per visit: the name stretches into place, then the curtain lifts.
+ * It only appears when the head script adds `is-intro` to <html>, so it never shows without JavaScript.
+ */
+import { getDictionary, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const t = getDictionary(Astro.props.lang);
+const letters = [...'Klaa Raéd'];
+---
+
+<div class="intro" aria-hidden="true" data-intro>
+  <p class="intro__name">
+    {letters.map((letter, index) => <span style={`--i: ${index}`}>{letter === ' ' ? ' ' : letter}</span>)}
+  </p>
+  <p class="intro__role">{t.intro.role}</p>
+</div>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    place-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    background: var(--color-night);
+    color: var(--color-on-night);
+    cursor: pointer;
+  }
+
+  :global(.is-intro) .intro {
+    display: grid;
+    animation: intro-exit 0.9s var(--ease-in-out) 1.7s forwards;
+  }
+
+  :global(.intro-skip) .intro {
+    animation: intro-exit 0.6s var(--ease-in-out) forwards;
+  }
+
+  .intro__name {
+    font-size: clamp(3rem, 12vw, 11rem);
+    font-weight: 300;
+    font-stretch: 62%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .intro__name span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.3em);
+    animation: letter-in 1.1s var(--ease-out) forwards;
+    animation-delay: calc(0.15s + var(--i) * 0.055s);
+  }
+
+  .intro__role {
+    font-size: var(--text-label);
+    font-weight: 650;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-on-night-soft);
+    opacity: 0;
+    animation: fade-in 0.8s ease 0.9s forwards;
+  }
+
+  @keyframes letter-in {
+    to {
+      opacity: 1;
+      transform: none;
+      font-weight: 800;
+      font-stretch: 125%;
+    }
+  }
+
+  @keyframes fade-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes intro-exit {
+    to {
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+    }
+  }
+</style>

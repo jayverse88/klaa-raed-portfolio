@@ -1,0 +1,258 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Logo from './Logo.astro';
+import { nav, site } from '../content';
+import { categories } from '../data/products';
+import { categoryLink, pages, type PageKey } from '../routes';
+
+interface Props {
+  /** The page in the menu to mark as current. */
+  current?: PageKey;
+}
+
+const { current } = Astro.props;
+const shelves = categories.filter((category) => category.id !== 'tea');
+---
+
+<header class="header" data-header>
+  <div class="w-container header__inner">
+    <a class="header__logo" href={pages.home} aria-label={`${site.name}, ${nav.home}`}>
+      <Logo name={site.name} />
+    </a>
+
+    <nav class="header__nav" id="w-menu" aria-label={nav.main} data-menu>
+      <ul class="header__links">
+        <li>
+          <a href={pages.shop} aria-current={current === 'shop' ? 'page' : undefined}>{nav.shop}</a>
+        </li>
+        {
+          shelves.map((category) => (
+            <li>
+              <a href={categoryLink(category.id)}>{category.name}</a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={pages.story} aria-current={current === 'story' ? 'page' : undefined}>{nav.story}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <a class="header__basket" href={pages.basket} data-basket-open aria-label={nav.openBasket}>
+      <i aria-hidden="true"></i>
+      <span class="header__basket-word">{nav.basket}</span>
+      <span class="header__count" data-basket-count>0</span>
+    </a>
+
+    <button
+      class="header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="w-menu"
+      data-menu-toggle
+      data-open-label={nav.menu}
+      data-close-label={nav.close}
+    >
+      <DemoIcon name="menu" class="header__icon-open" />
+      <DemoIcon name="close" class="header__icon-close" />
+      <span class="w-visually-hidden" data-menu-label>{nav.menu}</span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .header {
+    --header-height: 5rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-height);
+    margin-bottom: calc(-1 * var(--header-height));
+    transition:
+      background-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .header:global(.is-scrolled) {
+    background: rgb(9 13 34 / 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 1px 0 var(--w-line);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 100%;
+  }
+
+  .header__logo {
+    margin-right: auto;
+  }
+
+  .header__links {
+    display: flex;
+    gap: clamp(1.25rem, 2vw, 2.1rem);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .header__links a {
+    position: relative;
+    color: var(--w-mist);
+    transition: color 0.2s ease;
+  }
+
+  .header__links a:hover,
+  .header__links a[aria-current='page'] {
+    color: var(--w-sand);
+  }
+
+  .header__links a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.65rem;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--w-amber);
+    box-shadow: 0 0 8px 2px var(--w-glow);
+    translate: -50% 0;
+  }
+
+  .header__basket {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 999px;
+    background: rgb(9 13 34 / 0.35);
+    font-size: 0.85rem;
+    font-weight: 600;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    transition: border-color 0.2s ease;
+  }
+
+  .header__basket:hover {
+    border-color: var(--w-sand-soft);
+  }
+
+  .header__basket i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--w-mist);
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .header__basket:global(.is-filled) i {
+    background: var(--w-amber);
+    box-shadow: 0 0 12px 3px rgb(243 164 58 / 0.7);
+  }
+
+  .header__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header__basket:global(.is-bumped) .header__count {
+    animation: header-bump 0.5s var(--w-ease);
+  }
+
+  @keyframes header-bump {
+    40% {
+      transform: scale(1.5);
+      color: var(--w-amber);
+    }
+  }
+
+  .header__toggle {
+    display: none;
+  }
+
+  @media (max-width: 64rem) {
+    .header__toggle {
+      display: inline-grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid var(--w-line-strong);
+      border-radius: 50%;
+      background: rgb(9 13 34 / 0.35);
+      cursor: pointer;
+    }
+
+    .header__toggle :global(svg) {
+      grid-area: 1 / 1;
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .header__toggle :global(.header__icon-close),
+    .header__toggle[aria-expanded='true'] :global(.header__icon-open) {
+      display: none;
+    }
+
+    .header__toggle[aria-expanded='true'] :global(.header__icon-close) {
+      display: block;
+    }
+
+    .header__nav {
+      position: fixed;
+      inset: var(--header-height) 0 auto;
+      padding: 1rem var(--w-gutter) 2rem;
+      border-bottom: 1px solid var(--w-line);
+      background: rgb(9 13 34 / 0.97);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-0.75rem);
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s var(--w-ease),
+        visibility 0s linear 0.3s;
+    }
+
+    .header__nav:global(.is-open) {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s var(--w-ease);
+    }
+
+    .header__links {
+      flex-direction: column;
+      gap: 0;
+      font: 600 1.35rem/1.2 var(--w-display);
+    }
+
+    .header__links a {
+      display: block;
+      padding-block: 0.85rem;
+      border-bottom: 1px solid var(--w-line);
+      color: var(--w-sand);
+    }
+
+    .header__links a[aria-current='page']::after {
+      left: auto;
+      right: 0;
+      bottom: 50%;
+      translate: 0 50%;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    .header__basket-word {
+      display: none;
+    }
+  }
+</style>

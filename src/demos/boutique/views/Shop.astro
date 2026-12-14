@@ -1,0 +1,175 @@
+---
+import Layout from '../Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { meta, shopPage as t } from '../content';
+import { categories, products } from '../data/products';
+import { count } from '../format';
+import { categoryLink, pages } from '../routes';
+---
+
+<Layout title={meta.shop.title} description={meta.shop.description} current="shop">
+  <PageHero eyebrow={t.eyebrow} title={t.title} text={t.text} photo="palm-leaves" />
+
+  <section class="w-container shop" aria-label={t.eyebrow} data-shop>
+    <div class="shop__bar">
+      <nav class="shop__filters" aria-label={t.filters}>
+        <a class="chip" href={pages.shop} data-filter="all" aria-current="true">{t.all}</a>
+        {
+          categories.map((category) => (
+            <a class="chip" href={categoryLink(category.id)} data-filter={category.id}>
+              {category.name}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="shop__tools">
+        <p class="shop__count" aria-live="polite" data-shop-count>{count(products.length, t.count)}</p>
+        <label class="shop__sort">
+          <span class="w-visually-hidden">{t.sort}</span>
+          <select class="w-input" data-shop-sort>
+            {Object.entries(t.sorts).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <ul class="shop__grid" data-shop-grid>
+      {
+        products.map((product, index) => (
+          <li data-shop-item data-order={index}>
+            <ProductCard product={product} sizes="(max-width: 40rem) 50vw, (max-width: 64rem) 33vw, 25vw" level="h2" />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<script>
+  import { initShop } from '../scripts/shop';
+
+  initShop();
+</script>
+
+<style>
+  .shop {
+    padding-bottom: var(--w-section);
+  }
+
+  .shop__bar {
+    position: sticky;
+    top: 5rem;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2.5rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--w-line);
+    background: rgb(9 13 34 / 0.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .shop__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 999px;
+    color: var(--w-sand-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .chip:hover {
+    border-color: var(--w-sand-soft);
+    color: var(--w-sand);
+  }
+
+  .chip[aria-current='true'] {
+    border-color: var(--w-amber);
+    background: var(--w-amber);
+    color: var(--w-night);
+  }
+
+  .shop__tools {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .shop__count {
+    color: var(--w-mist);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .shop__sort select {
+    min-height: 2.5rem;
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .shop__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem 1.4rem;
+  }
+
+  .shop__grid li[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 64rem) {
+    .shop__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .shop__bar {
+      position: static;
+    }
+
+    .shop__filters {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--w-gutter));
+      padding-inline: var(--w-gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .shop__filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: none;
+    }
+
+    .shop__tools {
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .shop__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 0.9rem;
+    }
+  }
+</style>

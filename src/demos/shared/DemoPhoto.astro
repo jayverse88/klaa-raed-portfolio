@@ -1,0 +1,88 @@
+---
+/**
+ * A demo photo, made fast:
+ * - AVIF for the browsers that read it (nearly all of them, and about half the weight), WebP for the others;
+ * - several widths, so a phone never downloads the desktop file;
+ * - a tiny blurred preview (a few hundred bytes, written in the page) fills the frame while the photo
+ *   loads, so a frame is never empty, even on a slow connection.
+ * The previews come from tools/demo-placeholders.mjs (npm run placeholders).
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+interface Props {
+  image?: ImageMetadata;
+  alt: string;
+  sizes: string;
+  /** The point to keep in view when the frame crops the photo, e.g. "50% 40%". */
+  position: string;
+  /** The tiny blurred preview, as a data: address. */
+  placeholder?: string;
+  class?: string;
+  /** Photos seen as soon as the page opens load first; the others wait until they get close. */
+  priority?: boolean;
+}
+
+const WIDTHS = [480, 800, 1200, 1600];
+/** At 50, AVIF photos look the same as the originals on screen, for a fraction of the weight. */
+const QUALITY = 50;
+
+const { image, alt, sizes, position, placeholder, class: className, priority = false } = Astro.props;
+
+/**
+ * Phones with very dense screens (3 pixels per point) would otherwise pick a file twice as large
+ * as the eye can tell apart. On those phones only, the photo is announced two thirds as wide,
+ * so they take the next size down: still sharper than a "retina" screen needs.
+ */
+const phoneSize = sizes.split(',').at(-1)?.trim().match(/^([\d.]+)(vw|rem|px)$/);
+const finalSizes = phoneSize
+  ? `(max-width: 40rem) and (min-resolution: 2.5dppx) ${Number((Number(phoneSize[1]) * (2 / 3)).toFixed(1))}${phoneSize[2]}, ${sizes}`
+  : sizes;
+const style = [
+  `object-position: ${position}`,
+  placeholder ? `background: url(${placeholder}) ${position} / cover no-repeat` : '',
+]
+  .filter(Boolean)
+  .join('; ');
+---
+
+{
+  image ? (
+    <Picture
+      src={image}
+      formats={['avif']}
+      fallbackFormat="webp"
+      quality={QUALITY}
+      widths={WIDTHS.filter((width) => width <= image.width)}
+      sizes={finalSizes}
+      alt={alt}
+      class:list={['demo-photo', className]}
+      style={style}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+      pictureAttributes={{ style: 'display: contents' }}
+    />
+  ) : (
+    <span
+      class:list={['demo-photo', 'demo-photo--missing', className]}
+      role={alt ? 'img' : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : 'true'}
+    />
+  )
+}
+
+<style>
+  /* The <img> is drawn by Astro's Picture, outside this file's scope: hence :global. */
+  :global(.demo-photo) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global(.demo-photo--missing) {
+    background: rgb(128 128 128 / 0.25);
+  }
+</style>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://klaa-raed.netlify.app/sitemap-index.xml

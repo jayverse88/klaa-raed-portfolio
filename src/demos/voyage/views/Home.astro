@@ -1,0 +1,1863 @@
+---
+import DemoIcon, { type DemoIconName } from '../../shared/DemoIcon.astro';
+import Arch from '../components/Arch.astro';
+import ArabicWord from '../components/ArabicWord.astro';
+import ContactBand from '../components/ContactBand.astro';
+import OmraCard from '../components/OmraCard.astro';
+import Photo from '../components/Photo.astro';
+import SectionHead from '../components/SectionHead.astro';
+import StarIcon from '../components/StarIcon.astro';
+import TripPass from '../components/TripPass.astro';
+import Layout from '../Layout.astro';
+import { emphasis } from '../../shared/emphasis';
+import { formatMonth, formatPrice, formatShortDate, plural } from '../../shared/format';
+import {
+  airports,
+  departureDates,
+  departureMonths,
+  nextDeparture,
+  offers,
+  omraOffers,
+  tripOffers,
+  type Offer,
+  type Theme,
+} from '../data/offers';
+import { getDictionary } from '../i18n';
+import { journeyMap, MAP_HEIGHT, MAP_WIDTH } from '../journey';
+import { flightPath, landPath, MAP_VIEW, place } from '../map';
+import { offerPath, pages } from '../routes';
+import type { PhotoName } from '../photos';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const { home } = t;
+const other = lang === 'fr' ? 'en' : 'fr';
+const includedIcons: DemoIconName[] = ['plane', 'passport', 'hotel', 'bus', 'guide', 'phone'];
+const byId = (id: string) => offers.find((offer) => offer.id === id);
+const isOffer = (offer: Offer | undefined): offer is Offer => Boolean(offer);
+
+/* The opening: the destination at the end of the title changes on its own, with the photo of the arch. */
+const slides = (Object.entries(home.title.places) as [string, string][])
+  .map(([id, words]) => ({ offer: byId(id), words }))
+  .filter((slide): slide is { offer: Offer; words: string } => isOffer(slide.offer));
+
+/* The first departure of all, announced in the opening. */
+const [soonest] = offers
+  .flatMap((offer) => offer.departures.map((departure) => ({ offer, departure })))
+  .sort((a, b) => a.departure.date.localeCompare(b.departure.date));
+
+/* The band of departures, like an airport board: every offer, by its next departure. */
+const ticker = [...offers].sort((a, b) => nextDeparture(a).date.localeCompare(nextDeparture(b).date));
+
+/* "In the mood for…": one tile per theme, then Umrah. */
+const themeTiles: { key: Theme | 'omra'; photo: PhotoName; href: string; count: string }[] = [
+  ...(
+    [
+      ['beach', 'langkawi'],
+      ['city', 'kuala-lumpur'],
+      ['culture', 'egypt'],
+      ['desert', 'djanet-road'],
+    ] as const
+  ).map(([key, photo]) => ({
+    key,
+    photo,
+    href: `${pages.trips[lang]}?theme=${key}`,
+    count: plural(lang, tripOffers.filter((offer) => offer.themes.includes(key)).length, home.themes.trips),
+  })),
+  { key: 'omra', photo: 'madinah-minarets', href: pages.omra[lang], count: plural(lang, omraOffers.length, home.themes.packages) },
+];
+
+/* The path: a few programmes to choose from, each drawn as its own line. */
+const journeys = ['zanzibar', 'istanbul', 'confort', 'djanet']
+  .map(byId)
+  .filter(isOffer)
+  .map((offer) => ({ offer, steps: offer.program[lang], map: journeyMap(offer.program[lang].length) }));
+
+/* The map: one point per destination (the three Umrah packages share Jeddah), lines from Algiers and Oran. */
+const origins = (['alger', 'oran'] as const).map((city) => ({ city, code: airports[city], at: place(airports[city]) }));
+const destinations = [
+  ...tripOffers.map((offer) => ({ code: offer.destination.code, city: offer.destination.city[lang], offers: [offer], href: offerPath(lang, offer.slug[lang]) })),
+  {
+    code: 'JED',
+    city: `${omraOffers[0]?.destination.city[lang] ?? ''} · ${home.themes.items.omra.name}`,
+    offers: omraOffers,
+    href: pages.omra[lang],
+  },
+].map((destination, index) => {
+  const at = place(destination.code);
+  const fromCities = [...new Set(destination.offers.flatMap((offer) => offer.departures.map((departure) => departure.city)))];
+  const price = Math.min(...destination.offers.map((offer) => offer.price));
+  return {
+    ...destination,
+    index,
+    at,
+    price,
+    lines: origins.filter((origin) => fromCities.includes(origin.city)).map((origin) => ({ city: origin.city, path: flightPath(origin.at, at) })),
+    /* Labels sit on the left of the points near the right edge, on the right everywhere else. */
+    left: at[0] > MAP_VIEW.width - 220,
+  };
+});
+
+/* The finder offers the months of the chosen type; the browser switches between the two lists. */
+const monthGroups = { omra: departureDates(omraOffers), trips: departureDates(tripOffers) };
+---
+
+<Layout lang={lang} title={t.meta.home.title} description={t.meta.home.description} alternate={pages.home[other]} current="home">
+  <section class="hero v-container">
+    <div class="hero__content">
+      <p class="v-eyebrow">{home.eyebrow}</p>
+      <h1 class="v-h1 hero__title">
+        {home.title.start}{' '}
+        <span class="rotator" data-rotator>
+          {
+            slides.map((slide, index) => (
+              <span class:list={['rotator__item', { 'is-active': index === 0 }]} aria-hidden={index === 0 ? undefined : 'true'} set:html={emphasis(slide.words + home.title.end)} />
+            ))
+          }
+        </span>
+      </h1>
+      <p class="v-lead">{home.text}</p>
+      <div class="hero__actions">
+        <a class="v-button v-button--dark" href={pages.trips[lang]}>
+          {home.primary}
+          <DemoIcon name="arrow" />
+        </a>
+        <a class="v-button v-button--outline" href={pages.omra[lang]}>{home.secondary}</a>
+      </div>
+
+      {
+        soonest && (
+          <div class="next">
+            <p class="next__label">{home.next.label}</p>
+            <p class="next__route" aria-hidden="true">
+              {airports[soonest.departure.city]}
+              <DemoIcon name="plane" />
+              {soonest.offer.destination.code}
+            </p>
+            <p class="next__offer">
+              <a href={offerPath(lang, soonest.offer.slug[lang])}>{soonest.offer.title[lang]}</a>
+            </p>
+            <p class="next__date">
+              <span data-date={soonest.departure.date} data-format="short">
+                {formatShortDate(lang, soonest.departure.date)}
+              </span>
+              <span class="next__countdown" data-countdown={soonest.departure.date} hidden />
+            </p>
+            <span class="next__cta" aria-hidden="true">
+              {home.next.link}
+              <DemoIcon name="arrow" />
+            </span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="hero__media">
+      <div class="hero__echo v-arch" aria-hidden="true"><div class="v-arch__frame"></div></div>
+      <div class="v-arch hero__arch">
+        <div class="v-arch__frame">
+          {
+            slides.map((slide, index) => (
+              <div class:list={['hero__slide', { 'is-active': index === 0 }]} data-slide>
+                <Photo
+                  name={slide.offer.photo.name}
+                  alt={index === 0 ? slide.offer.photo.alt[lang] : ''}
+                  sizes="(min-width: 64rem) 30vw, 80vw"
+                  priority={index === 0}
+                />
+              </div>
+            ))
+          }
+        </div>
+        <div class="hero__tags">
+          {
+            slides.map((slide, index) => (
+              <a class:list={['hero__tag', { 'is-active': index === 0 }]} href={offerPath(lang, slide.offer.slug[lang])} data-slide-tag tabindex={index === 0 ? undefined : '-1'} aria-hidden={index === 0 ? undefined : 'true'}>
+                <span class="hero__tag-code">{slide.offer.destination.code}</span>
+                <span>
+                  {slide.offer.title[lang]}
+                  <small>{t.common.days(slide.offer.days)} · {t.common.pass.price} {formatPrice(lang, slide.offer.price)}</small>
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <Arch class="hero__small" photo="istanbul-sea" alt={home.imageAltSmall} sizes="(min-width: 64rem) 13vw, 40vw" priority />
+    </div>
+  </section>
+
+  <div class="v-container">
+    <div class="finder-shadow">
+      <form class="finder" action={pages.trips[lang]} method="get" data-finder data-omra-action={pages.omra[lang]}>
+        <h2 class="finder__title">{home.finder.title}</h2>
+        <fieldset class="finder__field">
+          <legend class="v-label">{home.finder.type}</legend>
+          <div class="finder__types">
+            <label class="v-pill">
+              <input type="radio" name="type" value="trips" checked />
+              <span>{home.finder.types.trips}</span>
+            </label>
+            <label class="v-pill">
+              <input type="radio" name="type" value="omra" />
+              <span>{home.finder.types.omra}</span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="v-field finder__field">
+          <label class="v-label" for="finder-month">{home.finder.month}</label>
+          <select class="v-input" id="finder-month" name="month" data-month-dates={JSON.stringify(monthGroups)}>
+            <option value="">{home.finder.anyMonth}</option>
+            {departureMonths(tripOffers).map((month) => <option value={month}>{formatMonth(lang, month)}</option>)}
+          </select>
+        </div>
+        <div class="v-field finder__field">
+          <label class="v-label" for="finder-city">{home.finder.city}</label>
+          <select class="v-input" id="finder-city" name="city">
+            <option value="">{home.finder.anyCity}</option>
+            <option value="alger">{t.common.cities.alger}</option>
+            <option value="oran">{t.common.cities.oran}</option>
+          </select>
+        </div>
+        <button class="v-button v-button--primary finder__submit" type="submit">
+          {home.finder.submit}
+          <DemoIcon name="arrow" />
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <section class="ticker" aria-label={home.ticker}>
+    <div class="ticker__track">
+      {
+        [0, 1].map((copy) => (
+          <ul class="ticker__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {ticker.map((offer) => {
+              const next = nextDeparture(offer);
+              return (
+                <li>
+                  <a href={offerPath(lang, offer.slug[lang])} tabindex={copy === 1 ? '-1' : undefined}>
+                    <span class="ticker__codes">
+                      <span>{airports[next.city]}</span>
+                      <DemoIcon name="plane" />
+                      <span>{offer.destination.code}</span>
+                    </span>
+                    <span class="ticker__city">{offer.destination.city[lang]}</span>
+                    <span class="ticker__date" data-date={next.date} data-format="short">{formatShortDate(lang, next.date)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="v-section trips">
+    <div class="v-container trips__head">
+      <SectionHead eyebrow={home.trips.label} title={home.trips.title} link={{ href: pages.trips[lang], text: home.trips.link }} />
+      <div class="trips__controls">
+        <button class="trips__button" type="button" data-scroll="previous" aria-label={home.trips.previous}>
+          <DemoIcon name="arrow-left" />
+        </button>
+        <button class="trips__button" type="button" data-scroll="next" aria-label={home.trips.next}>
+          <DemoIcon name="arrow" />
+        </button>
+      </div>
+    </div>
+    <div class="trips__scroller" data-scroller data-appear>
+      <ul class="trips__track">
+        {
+          tripOffers.map((offer) => (
+            <li>
+              <TripPass offer={offer} lang={lang} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v-section themes">
+    <div class="v-container">
+      <SectionHead eyebrow={home.themes.label} title={home.themes.title} />
+      <ul class="themes__grid">
+        {
+          themeTiles.map((tile, index) => (
+            <li data-appear style={`transition-delay: ${index * 70}ms`}>
+              <a class={`theme theme--${tile.key}`} href={tile.href}>
+                <span class="v-arch theme__arch">
+                  <span class="v-arch__frame">
+                    <Photo name={tile.photo} alt="" sizes="(min-width: 64rem) 18vw, (min-width: 48rem) 32vw, 62vw" />
+                    <span class="theme__tint"></span>
+                  </span>
+                </span>
+                <span class="theme__text">
+                  <span class="theme__count">{tile.count}</span>
+                  <span class="theme__name">{home.themes.items[tile.key].name}</span>
+                  <span class="theme__line">{home.themes.items[tile.key].line}</span>
+                </span>
+                <span class="theme__arrow" aria-hidden="true"><DemoIcon name="arrow" /></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v-section omra">
+    <div class="v-container">
+      <SectionHead eyebrow={home.omra.label} title={home.omra.title} link={{ href: pages.omra[lang], text: home.omra.link }} />
+      <ul class="offers">
+        {
+          omraOffers.map((offer) => (
+            <li data-appear>
+              <OmraCard offer={offer} lang={lang} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v-section journey v-dark">
+    <div class="v-container journey__inner">
+      <ArabicWord class="journey__word" />
+      <SectionHead eyebrow={home.journey.label} title={home.journey.title} text={home.journey.text} />
+      <div class="journey__tabs" role="tablist" aria-label={home.journey.tabs}>
+        {
+          journeys.map(({ offer }, index) => (
+            <button
+              class="journey__tab"
+              type="button"
+              role="tab"
+              id={`journey-tab-${offer.id}`}
+              aria-controls={`journey-${offer.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? undefined : '-1'}
+              data-journey-tab
+            >
+              <span class="journey__tab-code">{offer.destination.code}</span>
+              <span>{offer.destination.city[lang]}</span>
+              <small>{t.common.days(offer.days)}</small>
+            </button>
+          ))
+        }
+      </div>
+      {
+        journeys.map(({ offer, steps, map }, index) => (
+          <div class="journey__panel" id={`journey-${offer.id}`} role="tabpanel" aria-labelledby={`journey-tab-${offer.id}`} hidden={index !== 0}>
+            <div class="journey__route" data-journey>
+              <div class="journey__map">
+                <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+                  <path class="journey__trace" d={map.path} data-journey-path />
+                  <path class="journey__line" d={map.path} pathLength="1" />
+                </svg>
+                <span class="journey__plane" data-journey-plane aria-hidden="true">
+                  <DemoIcon name="plane" />
+                </span>
+              </div>
+              <ol class="journey__stops" style={`--stops: ${steps.length}`}>
+                {steps.map((step, stepIndex) => {
+                  const [x, y] = map.stops[stepIndex] ?? [0, 0];
+                  return (
+                    <li
+                      class="journey__stop"
+                      data-journey-stop
+                      data-x={x}
+                      style={`--x: ${(x / MAP_WIDTH) * 100}%; --y: ${y / MAP_HEIGHT}`}
+                    >
+                      <span class="journey__marker" data-journey-marker aria-hidden="true" />
+                      <p class="journey__day">{t.offer.day(step.from, step.to)}</p>
+                      <h3 class="journey__title">{step.title}</h3>
+                      <p class="journey__text">{step.text}</p>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+            <a class="v-link journey__link" href={offerPath(lang, offer.slug[lang])}>
+              {home.journey.link} · {offer.title[lang]}
+              <DemoIcon name="arrow" />
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="v-section included">
+    <div class="v-container included__grid">
+      <div class="included__intro">
+        <SectionHead eyebrow={home.included.label} title={home.included.title} />
+        <Arch class="included__arch" photo="tunisia-alley" alt={home.included.imageAlt} sizes="(min-width: 64rem) 30vw, 92vw" />
+      </div>
+      <ul class="included__list">
+        {
+          home.included.items.map((item, index) => (
+            <li class="included__item" data-appear>
+              <StarIcon name={includedIcons[index] ?? 'check'} />
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v-section atlas">
+    <div class="v-container atlas__inner">
+      <SectionHead eyebrow={home.map.label} title={home.map.title} text={home.map.text} />
+      <div class="atlas__map" data-appear>
+        <svg viewBox={`0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`} role="img" aria-label={home.map.mapLabel}>
+          <defs>
+            <pattern id="atlas-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="6" r="2.1"></circle>
+            </pattern>
+            <clipPath id="atlas-land">
+              <path d={landPath} clip-rule="evenodd"></path>
+            </clipPath>
+          </defs>
+          <path class="atlas__land" d={landPath} fill-rule="evenodd"></path>
+          <rect width={MAP_VIEW.width} height={MAP_VIEW.height} fill="url(#atlas-dots)" clip-path="url(#atlas-land)"></rect>
+          {
+            destinations.map((destination) => (
+              <a href={destination.href} class="atlas__destination" style={`--i: ${destination.index}`}>
+                <title>{destination.city}</title>
+                {destination.lines.map((line) => (
+                  <path class:list={['atlas__line', `atlas__line--${line.city}`]} d={line.path} pathLength="1"></path>
+                ))}
+                {destination.lines
+                  .filter((line) => line.city === 'alger')
+                  .map((line) => (
+                    <circle class="atlas__plane" r="5">
+                      <animateMotion dur="6s" begin={`${destination.index * 0.7}s`} repeatCount="indefinite" path={line.path}></animateMotion>
+                    </circle>
+                  ))}
+                <circle class="atlas__halo" cx={destination.at[0]} cy={destination.at[1]} r="16"></circle>
+                <circle class="atlas__point" cx={destination.at[0]} cy={destination.at[1]} r="6"></circle>
+                <text
+                  class="atlas__label"
+                  x={destination.at[0] + (destination.left ? -16 : 16)}
+                  y={destination.at[1] + 6}
+                  text-anchor={destination.left ? 'end' : 'start'}
+                >
+                  <tspan class="atlas__code">{destination.code}</tspan> {destination.city}
+                </text>
+              </a>
+            ))
+          }
+          {
+            origins.map((origin) => (
+              <g class="atlas__origin">
+                <circle cx={origin.at[0]} cy={origin.at[1]} r="9"></circle>
+                <text x={origin.at[0] - 16} y={origin.at[1] + (origin.city === 'oran' ? 22 : -10)} text-anchor="end">
+                  {origin.code}
+                </text>
+              </g>
+            ))
+          }
+        </svg>
+      </div>
+      <ul class="atlas__list">
+        {
+          destinations.map((destination) => (
+            <li>
+              <a href={destination.href}>
+                <span class="atlas__list-code">{destination.code}</span>
+                <span class="atlas__list-city">{destination.city}</span>
+                <span class="atlas__list-price">
+                  {t.common.pass.price} {formatPrice(lang, destination.price)}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v-section steps-section">
+    <div class="v-container">
+      <SectionHead eyebrow={home.steps.label} title={home.steps.title} />
+      <ol class="steps">
+        {
+          home.steps.items.map((step, index) => (
+            <li class="step" data-appear>
+              <span class="step__number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="v-section faq-section">
+    <div class="v-container faq">
+      <SectionHead eyebrow={home.faq.label} title={home.faq.title} />
+      <div class="faq__list">
+        {
+          home.faq.items.map((item) => (
+            <details class="faq__item" data-appear>
+              <summary>
+                {item.question}
+                <DemoIcon name="plus" />
+              </summary>
+              <p>{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ContactBand lang={lang} />
+</Layout>
+
+<script>
+  import { initFinder } from '../scripts/finder';
+  import { initJourney } from '../scripts/journey';
+  import { initRotator } from '../scripts/rotator';
+  import { initScroller } from '../scripts/scroller';
+
+  initRotator();
+  initFinder();
+  initJourney();
+  initScroller();
+</script>
+
+<style>
+  /* ---------- Opening ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: clamp(5rem, 9vw, 7.5rem);
+  }
+
+  .hero__content {
+    display: grid;
+    justify-items: start;
+    gap: 1.6rem;
+    animation: v-rise 1.1s var(--v-ease) 0.1s both;
+  }
+
+  /* The title ends with a destination that changes: every version sits in the same place and one shows at a time. */
+  .hero__title {
+    max-width: 12ch;
+    font-size: clamp(2.8rem, 1.4rem + 4.6vw, 5.75rem);
+  }
+
+  .rotator {
+    display: inline-grid;
+    vertical-align: bottom;
+  }
+
+  .rotator__item {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(0.35em);
+    transition:
+      opacity 0.45s ease,
+      transform 0.8s var(--v-ease);
+  }
+
+  .rotator__item:global(.is-active) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rotator__item :global(em) {
+    color: var(--v-accent-strong);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* The next departure, printed like the stub of a ticket. The offer link covers it all. */
+  .next {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'label label cta'
+      'route offer cta'
+      'route date cta';
+    align-items: center;
+    gap: 0.1rem 1.25rem;
+    width: min(100%, 31rem);
+    margin-top: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed rgb(15 50 55 / 0.3);
+    border-radius: 18px;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .next:hover {
+    border-color: var(--v-ink);
+    background: var(--v-surface);
+  }
+
+  .next__label {
+    grid-area: label;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-ink-soft);
+  }
+
+  .next__route {
+    grid-area: route;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-right: 1.25rem;
+    border-right: 1px solid var(--v-line);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .next__route :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--v-accent-strong);
+    transform: rotate(90deg);
+  }
+
+  .next__offer {
+    grid-area: offer;
+    font-weight: 600;
+  }
+
+  .next__offer a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .next__date {
+    grid-area: date;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    font-size: var(--v-text-small);
+    color: var(--v-ink-soft);
+  }
+
+  .next__countdown {
+    color: var(--v-accent-strong);
+    font-weight: 600;
+  }
+
+  .next__cta {
+    grid-area: cta;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--v-text-small);
+    font-weight: 600;
+  }
+
+  .next__cta :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: transform 0.35s var(--v-ease);
+  }
+
+  .next:hover .next__cta :global(svg) {
+    transform: translateX(0.2rem);
+  }
+
+  /* Two arches, with a lattice arch behind the large one. */
+  .hero__media {
+    position: relative;
+    height: clamp(30rem, 78vh, 46rem);
+  }
+
+  .hero__media :global(.hero__arch),
+  .hero__echo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 76%;
+  }
+
+  .hero__echo {
+    transform: translate(-1.75rem, 1.75rem);
+  }
+
+  .hero__echo :global(.v-arch__frame) {
+    background: var(--v-lattice) center / 28px 28px, var(--v-sand-deep);
+  }
+
+  .hero__media :global(.hero__arch) :global(.v-arch__frame) {
+    animation: v-arch-reveal 1.5s var(--v-ease) 0.1s both;
+  }
+
+  /* The photos of the arch take turns, each one slowly zooming out while it shows. */
+  .hero__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+  }
+
+  .hero__slide:global(.is-active) {
+    opacity: 1;
+  }
+
+  .hero__slide :global(.photo) {
+    transform: scale(1.12);
+    transition: transform 5s linear;
+  }
+
+  .hero__slide:global(.is-active) :global(.photo) {
+    transform: scale(1);
+  }
+
+  /* A small ticket on the arch: the destination shown, its length and its price. */
+  .hero__tags {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 1;
+    display: grid;
+    width: max-content;
+    max-width: 92%;
+    transform: translateX(-50%);
+  }
+
+  .hero__tag {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+    border-radius: 999px;
+    background: rgb(251 247 239 / 0.94);
+    box-shadow: 0 1rem 2rem -1rem rgb(11 36 40 / 0.5);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    opacity: 0;
+    transform: translateY(0.6rem);
+    pointer-events: none;
+    transition:
+      opacity 0.45s ease,
+      transform 0.6s var(--v-ease);
+  }
+
+  .hero__tag:global(.is-active) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .hero__tag small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--v-ink-soft);
+  }
+
+  .hero__tag-code {
+    display: grid;
+    place-items: center;
+    min-width: 3.1rem;
+    height: 2.5rem;
+    padding-inline: 0.6rem;
+    border-radius: 999px;
+    background: var(--v-night);
+    color: var(--v-gold-light);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+  }
+
+  .hero__media :global(.hero__small) {
+    position: absolute;
+    left: 0;
+    bottom: -2.5rem;
+    width: 34%;
+    aspect-ratio: 3 / 4.2;
+    filter: drop-shadow(0 1.5rem 2rem rgb(11 36 40 / 0.35));
+    animation: v-rise 1.3s var(--v-ease) 0.7s both;
+  }
+
+  /* ---------- Departure finder, cut like a ticket ---------- */
+  .finder-shadow {
+    filter: drop-shadow(0 1.5rem 2.25rem rgb(11 36 40 / 0.16));
+  }
+
+  .finder {
+    --notch: 0.9rem;
+    display: grid;
+    grid-template-columns: auto auto minmax(10rem, 1fr) minmax(10rem, 1fr) auto;
+    align-items: end;
+    gap: 1.5rem;
+    padding: 1.6rem 2.25rem;
+    border-radius: 24px;
+    background: var(--v-surface);
+    -webkit-mask:
+      radial-gradient(circle at 0 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+      radial-gradient(circle at 100% 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle at 0 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+      radial-gradient(circle at 100% 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    mask-composite: intersect;
+  }
+
+  .finder__title {
+    align-self: center;
+    max-width: 9ch;
+    padding-right: 1.5rem;
+    border-right: 1px dashed rgb(15 50 55 / 0.25);
+    font-family: var(--v-serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .finder__field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .finder__field legend {
+    margin-bottom: 0.45rem;
+    padding: 0;
+  }
+
+  .finder__types {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .finder__types :global(.v-pill span) {
+    min-height: 3.1rem;
+  }
+
+  /* ---------- Omra packages ---------- */
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .offers > li {
+    display: grid;
+  }
+
+  /* ---------- The path ---------- */
+  .journey__inner {
+    position: relative;
+  }
+
+  /* Darb, "the path", written large and faint behind the title. */
+  .journey__inner :global(.journey__word) {
+    position: absolute;
+    top: -1rem;
+    right: var(--v-gutter);
+    width: min(28rem, 38vw);
+    color: var(--v-gold-light);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .journey__route {
+    --journey: 1;
+    --map-height: 11rem;
+    position: relative;
+  }
+
+  .journey__map {
+    position: relative;
+    height: var(--map-height);
+  }
+
+  .journey__map svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .journey__trace,
+  .journey__line {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .journey__trace {
+    stroke: var(--v-line-dark);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+  }
+
+  /* The gold line is drawn up to the share of the path the visitor has scrolled through. */
+  .journey__line {
+    stroke: var(--v-gold-light);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--journey));
+  }
+
+  .journey__plane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--v-accent);
+    color: var(--v-ink);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .journey__route:global(.is-animated) .journey__plane {
+    opacity: 1;
+  }
+
+  .journey__plane :global(svg) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .journey__stops {
+    display: grid;
+    grid-template-columns: repeat(var(--stops, 6), minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-top: 1.75rem;
+  }
+
+  .journey__stop {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+  }
+
+  /* On wide screens the marker sits on the curve, above its column. */
+  .journey__marker {
+    position: absolute;
+    top: calc(var(--y) * var(--map-height));
+    left: var(--x);
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--v-gold-light);
+    background: var(--v-night);
+    transform: translate(-50%, -50%) rotate(45deg);
+    transition:
+      background-color 0.4s ease,
+      transform 0.5s var(--v-ease);
+  }
+
+  .journey__day {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--v-gold-light);
+  }
+
+  .journey__title {
+    font-family: var(--v-serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .journey__text {
+    font-size: var(--v-text-small);
+    color: var(--v-on-dark-soft);
+  }
+
+  .journey__day,
+  .journey__title,
+  .journey__text {
+    transition: opacity 0.5s ease;
+  }
+
+  /* With the script, the stops the line has not reached yet wait, dimmed. */
+  .journey__route:global(.is-animated) .journey__stop:not(:global(.is-reached)) :is(.journey__day, .journey__title, .journey__text) {
+    opacity: 0.35;
+  }
+
+  .journey__stop:global(.is-reached) .journey__marker {
+    background: var(--v-gold-light);
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.15);
+  }
+
+
+  /* ---------- Departures band, like an airport board that never stops ---------- */
+  .ticker {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-block: 0.85rem;
+    overflow: hidden;
+    background: var(--v-night);
+    color: var(--v-on-dark);
+  }
+
+  .ticker__track {
+    display: flex;
+    width: max-content;
+    animation: v-ticker 70s linear infinite;
+  }
+
+  .ticker:hover .ticker__track,
+  .ticker:focus-within .ticker__track {
+    animation-play-state: paused;
+  }
+
+  .ticker__list {
+    display: flex;
+    flex: none;
+  }
+
+  .ticker__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.3rem 1.75rem;
+    border-right: 1px solid var(--v-line-dark);
+    white-space: nowrap;
+    transition: color 0.25s ease;
+  }
+
+  .ticker__list a:hover {
+    color: var(--v-accent);
+  }
+
+  .ticker__codes {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--v-gold-light);
+  }
+
+  .ticker__codes span {
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+    background: rgb(248 242 231 / 0.08);
+  }
+
+  .ticker__codes :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--v-accent);
+    transform: rotate(90deg);
+  }
+
+  .ticker__city {
+    font-family: var(--v-serif);
+    font-size: 1.35rem;
+  }
+
+  .ticker__date {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--v-on-dark-soft);
+  }
+
+  @keyframes v-ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---------- In the mood for…: arches of colour, one per kind of trip ---------- */
+  .themes {
+    padding-top: 0;
+  }
+
+  .themes__grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  .themes__grid > li {
+    display: grid;
+  }
+
+  .theme {
+    --theme: #1d6f7a;
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4.6;
+    color: var(--v-on-dark);
+    isolation: isolate;
+  }
+
+  .theme--city {
+    --theme: #24486e;
+  }
+
+  .theme--culture {
+    --theme: #b0532f;
+  }
+
+  .theme--desert {
+    --theme: #c0802a;
+  }
+
+  .theme--omra {
+    --theme: #2d6650;
+  }
+
+  .theme__arch {
+    position: absolute;
+    inset: 0;
+  }
+
+  .theme :global(.photo) {
+    transition: transform 1.1s var(--v-ease);
+  }
+
+  .theme:hover :global(.photo) {
+    transform: scale(1.07);
+  }
+
+  /* The colour of the theme rises from the bottom of the arch, under the words. */
+  .theme__tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--theme) 8%, color-mix(in srgb, var(--theme) 55%, transparent) 42%, transparent 72%);
+    transition: opacity 0.5s ease;
+  }
+
+  .theme__text {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem 1.25rem 1.4rem;
+  }
+
+  .theme__count {
+    justify-self: start;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(248 242 231 / 0.18);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .theme__name {
+    font-family: var(--v-serif);
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.4rem);
+    line-height: 1;
+  }
+
+  .theme__line {
+    font-size: var(--v-text-small);
+    color: var(--v-on-dark-soft);
+    line-height: 1.4;
+  }
+
+  .theme__arrow {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--v-accent);
+    color: var(--v-ink);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s var(--v-ease);
+  }
+
+  .theme__arrow :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .theme:hover .theme__arrow,
+  .theme:focus-visible .theme__arrow {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ---------- Umrah ---------- */
+  .omra {
+    background: var(--v-surface);
+  }
+
+  /* ---------- The path: tabs to choose a programme ---------- */
+  .journey__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: calc(clamp(2.5rem, 5vw, 4rem) * -0.4) 0 clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .journey__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+    border: 1px solid var(--v-line-dark);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--v-on-dark);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .journey__tab small {
+    font-size: 0.8rem;
+    color: var(--v-on-dark-soft);
+  }
+
+  .journey__tab-code {
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    background: rgb(248 242 231 / 0.1);
+    color: var(--v-gold-light);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .journey__tab:hover {
+    border-color: var(--v-gold-light);
+  }
+
+  .journey__tab[aria-selected='true'] {
+    border-color: var(--v-accent);
+    background: var(--v-accent);
+    color: var(--v-ink);
+  }
+
+  .journey__tab[aria-selected='true'] small {
+    color: var(--v-ink);
+  }
+
+  .journey__tab[aria-selected='true'] .journey__tab-code {
+    background: var(--v-ink);
+  }
+
+  .journey__panel {
+    animation: v-rise 0.7s var(--v-ease) both;
+  }
+
+  .journey__panel :global(.journey__link) {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    color: var(--v-gold-light);
+  }
+
+  /* ---------- Destinations map: flight lines from Algiers and Oran ---------- */
+  .atlas {
+    background:
+      radial-gradient(ellipse 60% 70% at 25% 30%, rgb(29 111 122 / 0.55), transparent 70%),
+      #0a2a31;
+    color: var(--v-on-dark);
+  }
+
+  .atlas__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.34fr);
+    grid-template-areas:
+      'head head'
+      'map list';
+    align-items: center;
+    gap: 2rem clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .atlas__inner :global(.section-head) {
+    grid-area: head;
+    margin-bottom: 0;
+  }
+
+  .atlas__inner :global(.v-lead) {
+    color: var(--v-on-dark-soft);
+  }
+
+  .atlas__map {
+    grid-area: map;
+  }
+
+  .atlas__map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The continents: a faint shape covered in dots. */
+  .atlas__map pattern circle {
+    fill: rgb(248 242 231 / 0.34);
+  }
+
+  .atlas__land {
+    fill: rgb(248 242 231 / 0.05);
+  }
+
+  .atlas__line {
+    fill: none;
+    stroke: var(--v-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 0.8;
+    vector-effect: non-scaling-stroke;
+    transition:
+      stroke 0.25s ease,
+      opacity 0.25s ease;
+  }
+
+  .atlas__line--oran {
+    stroke: var(--v-gold-light);
+    stroke-width: 1.2;
+    opacity: 0.45;
+  }
+
+  /* With the script, the lines draw themselves one after the other when the map comes into view. */
+  :global(.demo-js) .atlas__map .atlas__line {
+    stroke-dashoffset: 1;
+  }
+
+  :global(.demo-js) .atlas__map:global(.is-visible) .atlas__line {
+    animation: atlas-draw 1.8s var(--v-ease) calc(0.3s + var(--i) * 0.12s) forwards;
+  }
+
+  @keyframes atlas-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .atlas__plane {
+    fill: var(--v-on-dark);
+    filter: drop-shadow(0 0 6px rgb(227 153 74 / 0.9));
+  }
+
+  .atlas__halo {
+    fill: var(--v-accent);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: atlas-pulse 2.6s ease-out calc(var(--i) * 0.25s) infinite;
+  }
+
+  @keyframes atlas-pulse {
+    from {
+      transform: scale(0.4);
+      opacity: 0.55;
+    }
+
+    to {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  .atlas__point {
+    fill: var(--v-accent);
+    stroke: #0a2a31;
+    stroke-width: 3;
+    transition: fill 0.25s ease;
+  }
+
+  .atlas__label {
+    fill: var(--v-on-dark);
+    font-family: var(--v-font);
+    font-size: 19px;
+    paint-order: stroke;
+    stroke: #0a2a31;
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+
+  .atlas__code {
+    fill: var(--v-gold-light);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .atlas__destination:hover .atlas__line,
+  .atlas__destination:focus-visible .atlas__line {
+    stroke: var(--v-on-dark);
+    opacity: 1;
+  }
+
+  .atlas__destination:hover .atlas__point,
+  .atlas__destination:focus-visible .atlas__point {
+    fill: var(--v-on-dark);
+  }
+
+  .atlas__origin circle {
+    fill: var(--v-on-dark);
+    stroke: var(--v-accent);
+    stroke-width: 4;
+  }
+
+  .atlas__origin text {
+    fill: var(--v-on-dark);
+    font-family: var(--v-font);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .atlas__list {
+    grid-area: list;
+    border-top: 1px solid var(--v-line-dark);
+  }
+
+  .atlas__list a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.1rem 0.9rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--v-line-dark);
+    transition: color 0.25s ease;
+  }
+
+  .atlas__list a:hover {
+    color: var(--v-accent);
+  }
+
+  .atlas__list-code {
+    grid-row: span 2;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: rgb(248 242 231 / 0.08);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--v-gold-light);
+  }
+
+  .atlas__list-city {
+    font-weight: 600;
+  }
+
+  .atlas__list-price {
+    font-size: 0.8125rem;
+    color: var(--v-on-dark-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .atlas__plane,
+    .atlas__halo {
+      display: none;
+    }
+  }
+
+  /* ---------- Included ---------- */
+  .included {
+    background: var(--v-sand);
+  }
+
+  .included__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .included__intro :global(.included__arch) {
+    height: clamp(22rem, 52vh, 32rem);
+    max-width: 24rem;
+  }
+
+  .included__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 2rem;
+  }
+
+  .included__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1.1rem;
+  }
+
+  .included__item h3 {
+    margin-bottom: 0.3rem;
+    font-family: var(--v-serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .included__item p {
+    color: var(--v-ink-soft);
+  }
+
+  /* ---------- Trips, in a row that scrolls sideways ---------- */
+  .trips__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0 2rem;
+  }
+
+  .trips__head :global(.section-head) {
+    flex: 1 1 32rem;
+  }
+
+  .trips__controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .trips__button {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0;
+    border: 1px solid var(--v-line);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      border-color 0.25s ease,
+      background-color 0.25s ease,
+      color 0.25s ease,
+      opacity 0.25s ease;
+  }
+
+  .trips__button:hover:not(:disabled) {
+    border-color: var(--v-ink);
+    background: var(--v-ink);
+    color: var(--v-on-dark);
+  }
+
+  .trips__button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .trips__button :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .trips__scroller {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 0.5rem 2.5rem;
+  }
+
+  .trips__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trips__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(17.5rem, 22.5rem);
+    gap: clamp(1rem, 2vw, 1.75rem);
+    width: max-content;
+    padding-inline: max(var(--v-gutter), calc((100vw - var(--v-container)) / 2 + var(--v-gutter)));
+  }
+
+  .trips__track li {
+    scroll-snap-align: start;
+    scroll-margin-inline: max(var(--v-gutter), calc((100vw - var(--v-container)) / 2 + var(--v-gutter)));
+    filter: drop-shadow(0 1.25rem 1.75rem rgb(11 36 40 / 0.14));
+    transition: transform 0.5s var(--v-ease);
+  }
+
+  .trips__track li:hover {
+    transform: translateY(-6px);
+  }
+
+  /* ---------- Steps ---------- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .step {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed rgb(15 50 55 / 0.3);
+  }
+
+  .step__number {
+    font-family: var(--v-serif);
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--v-gold);
+  }
+
+  .step h3 {
+    font-family: var(--v-serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .step p {
+    color: var(--v-ink-soft);
+  }
+
+  /* ---------- Questions ---------- */
+  .faq-section {
+    padding-top: 0;
+  }
+
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--v-line);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--v-line);
+  }
+
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.4rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__item summary :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    color: var(--v-accent-strong);
+    transition: transform 0.35s var(--v-ease);
+  }
+
+  .faq__item[open] summary :global(svg) {
+    transform: rotate(45deg);
+  }
+
+  .faq__item p {
+    max-width: 56ch;
+    padding-bottom: 1.5rem;
+    color: var(--v-ink-soft);
+  }
+
+  /* ---------- Smaller screens ---------- */
+  @media (max-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__media {
+      width: min(100%, 34rem);
+      height: clamp(26rem, 105vw, 38rem);
+      justify-self: center;
+    }
+
+    .finder {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .finder__title {
+      grid-column: 1 / -1;
+      max-width: none;
+      padding-right: 0;
+      border-right: 0;
+    }
+
+    .finder__submit {
+      grid-column: 1 / -1;
+    }
+
+    .offers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .atlas__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'map' 'list';
+    }
+
+    .atlas__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+
+    /* The mood arches line up in a row that scrolls sideways. */
+    .themes__grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(13rem, 32%);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 0.5rem;
+    }
+
+    .themes__grid > li {
+      scroll-snap-align: start;
+    }
+
+    .included__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .included__intro :global(.included__arch) {
+      display: none;
+    }
+
+    /* The path stands up: a vertical line down the stops, filled as the visitor scrolls. */
+    .journey__map {
+      display: none;
+    }
+
+    .journey__stops {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      padding: 0 0 0 2.25rem;
+    }
+
+    .journey__stops::before,
+    .journey__stops::after {
+      content: '';
+      position: absolute;
+      top: 0.4rem;
+      bottom: 0.4rem;
+      left: calc(0.5rem - 1px);
+      width: 2px;
+    }
+
+    .journey__stops::before {
+      background: var(--v-line-dark);
+    }
+
+    .journey__stops::after {
+      background: var(--v-gold-light);
+      transform: scaleY(var(--journey));
+      transform-origin: top;
+    }
+
+    .journey__marker {
+      top: 0.35rem;
+      left: calc(-2.25rem + 0.5rem);
+      z-index: 1;
+    }
+
+    .journey__stop {
+      position: relative;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .finder {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.5rem;
+    }
+
+    .offers,
+    .included__list,
+    .steps,
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__media :global(.hero__small) {
+      width: 38%;
+    }
+
+    .themes__grid {
+      grid-auto-columns: 62%;
+    }
+
+    /* On phones the ticket sits on the right of the big arch, clear of the small one. */
+    .hero__tags {
+      left: auto;
+      right: 0.75rem;
+      max-width: 70%;
+      transform: none;
+    }
+
+    .atlas__label {
+      display: none;
+    }
+
+    .atlas__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .next {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'label label'
+        'route offer'
+        'route date'
+        'cta cta';
+    }
+
+    .next__cta {
+      margin-top: 0.6rem;
+    }
+  }
+</style>

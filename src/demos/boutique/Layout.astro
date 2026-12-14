@@ -1,0 +1,82 @@
+---
+import './styles/base.css';
+import { getImage } from 'astro:assets';
+import DemoBanner from '../shared/DemoBanner.astro';
+import DemoToast from '../shared/DemoToast.astro';
+import BasketDrawer from './components/BasketDrawer.astro';
+import Footer from './components/Footer.astro';
+import Header from './components/Header.astro';
+import { common, site } from './content';
+import { products } from './data/products';
+import { getPhoto } from './photos';
+import { productLink, type PageKey } from './routes';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The menu entry to mark as current. */
+  current?: PageKey;
+}
+
+const { title, description, current } = Astro.props;
+
+/** What the basket script needs to know about each product, written once in the page. */
+const catalog = await Promise.all(
+  products.map(async (product) => {
+    const image = getPhoto(product.photos[0]);
+    const thumb = image ? (await getImage({ src: image, width: 200, format: 'webp', quality: 60 })).src : '';
+    return { slug: product.slug, name: product.name, sizes: product.sizes, thumb, link: productLink(product.slug) };
+  }),
+);
+const catalogJson = JSON.stringify(catalog).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- A demo of a fictional business: it must never appear in search results. -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/demos/boutique/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#090d22" />
+    <script is:inline>
+      document.documentElement.classList.add('demo-js');
+    </script>
+  </head>
+  <body>
+    <DemoBanner lang="en" />
+    <Header current={current} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <BasketDrawer />
+    <DemoToast message={site.demoAction} />
+    <noscript><p class="noscript">{common.noScript}</p></noscript>
+    <script type="application/json" id="w-catalog" set:html={catalogJson} />
+    <script>
+      import { initWahat } from './scripts/main';
+
+      initWahat();
+    </script>
+  </body>
+</html>
+
+<style>
+  .noscript {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 70;
+    padding: 0.9rem 1.2rem;
+    border-radius: 14px;
+    background: var(--w-sand);
+    color: var(--w-night);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+</style>

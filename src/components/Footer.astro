@@ -1,0 +1,148 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { getDictionary, otherLocale, routes, type Locale, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  page?: RouteKey;
+}
+
+const { lang, page } = Astro.props;
+const t = getDictionary(lang);
+const other = otherLocale(lang);
+const pages = ['home', 'work', 'services', 'about', 'contact'] as const satisfies readonly RouteKey[];
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <p class="footer__tagline">{t.footer.tagline}</p>
+
+      <div class="footer__col">
+        <h2 class="label">{t.footer.navTitle}</h2>
+        <ul>
+          {
+            pages.map((key) => (
+              <li>
+                <a class="link" href={routes[key][lang]}>
+                  {t.nav[key]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h2 class="label">{t.footer.contactTitle}</h2>
+        <ul>
+          <li><a class="link" href={site.whatsapp.link} target="_blank" rel="noopener noreferrer">{site.whatsapp.display}</a></li>
+          <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h2 class="label">{t.footer.elsewhereTitle}</h2>
+        <ul class="footer__social">
+          <li>
+            <a class="link" href={site.github} target="_blank" rel="noopener noreferrer"><Icon name="github" />GitHub</a>
+          </li>
+          <li>
+            <a class="link" href={site.linkedin} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" />LinkedIn</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer__wordmark" aria-hidden="true">Klaa Raéd</p>
+
+    <div class="footer__bottom">
+      <p>© {year} {site.name}. {t.footer.rights}</p>
+      <a class="link" href={routes[page ?? 'home'][other]} hreflang={other} lang={other}>{t.nav.langName}</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-top: clamp(4rem, 8vw, 7rem);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .footer__tagline {
+    max-width: 30ch;
+    font-size: var(--text-lead);
+    line-height: 1.4;
+  }
+
+  .footer__col {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .footer__col ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .footer__col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    overflow-wrap: anywhere;
+  }
+
+  .footer__col :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+
+  /* Sized so the name always spans the container width exactly. */
+  .footer__wordmark {
+    margin-top: clamp(3rem, 8vw, 6rem);
+    font-size: calc((min(100vw, var(--container)) - 2 * var(--gutter)) / 5.6);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.055em;
+    line-height: 0.8;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.75rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+
+  @media (max-width: 56rem) {
+    .footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer__tagline {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

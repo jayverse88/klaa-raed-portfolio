@@ -1,0 +1,645 @@
+@import '../../shared/reset.css';
+@import '@fontsource-variable/fraunces/soft.css';
+@import '@fontsource-variable/fraunces/soft-italic.css';
+@import '@fontsource-variable/figtree';
+
+/*
+  Itri: a warm white, fresh mint, a coral smile and a little sun.
+  Three motifs carry the brand: the smile drawn under the words in italics, the capsule frames
+  around the photos, and the four-point sparkle (Itri means "star" in Tamazight).
+  Everything the demo draws comes from these tokens.
+*/
+:root {
+  color-scheme: light;
+
+  --s-bg: #f6f5f0;
+  --s-surface: #ffffff;
+  --s-cream: #eeede5;
+  --s-mint: #dff0e8;
+  --s-mint-strong: #a9d8c3;
+  --s-mint-deep: #2f7d63;
+  --s-ink: #12302b;
+  --s-ink-soft: #546a64;
+  --s-line: rgb(18 48 43 / 0.12);
+  --s-line-strong: rgb(18 48 43 / 0.24);
+  --s-coral: #ff7a59;
+  --s-coral-strong: #f2603c;
+  --s-coral-soft: #ffe6dc;
+  --s-sun: #ffd9a0;
+  --s-forest: #0e2a25;
+  --s-on-dark: #f3f6f1;
+  --s-on-dark-soft: rgb(243 246 241 / 0.72);
+  --s-line-dark: rgb(243 246 241 / 0.16);
+  --s-alert: #c13f1d;
+
+  --s-font: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
+  --s-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --s-text-small: 0.875rem;
+  --s-text-body: 1.0625rem;
+  --s-text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+  --s-text-h3: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
+  --s-text-h2: clamp(2.25rem, 1.45rem + 3.1vw, 4.1rem);
+  --s-text-h1: clamp(2.8rem, 1.55rem + 5.1vw, 5.9rem);
+
+  --s-container: 76rem;
+  --s-gutter: clamp(1.25rem, 4vw, 3rem);
+  --s-section: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  --s-inset: clamp(0.5rem, 1.6vw, 1.25rem);
+  --s-radius: 20px;
+  --s-radius-lg: 32px;
+  --s-radius-xl: clamp(28px, 4vw, 48px);
+  --s-shadow: 0 1.5rem 3rem -1.75rem rgb(14 42 37 / 0.35);
+  --s-shadow-lift: 0 2rem 4rem -2rem rgb(14 42 37 / 0.45);
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --s-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --toast-bg: var(--s-forest);
+  --toast-fg: var(--s-on-dark);
+
+  /* The smile drawn under the words in italics, and the sparkle used as a bullet. */
+  --s-smile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M4 5Q100 25 196 5' fill='none' stroke='%23ff7a59' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --s-sparkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c.5 4.8 2.7 7.5 10 10-7.3 2.5-9.5 5.2-10 10-.5-4.8-2.7-7.5-10-10 7.3-2.5 9.5-5.2 10-10z'/%3E%3C/svg%3E");
+}
+
+body {
+  background: var(--s-bg);
+  color: var(--s-ink);
+  font-family: var(--s-font);
+  font-size: var(--s-text-body);
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--s-sun);
+  color: var(--s-forest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--s-coral-strong);
+  outline-offset: 3px;
+}
+
+/* ---------- Layout ---------- */
+.s-container {
+  width: 100%;
+  max-width: var(--s-container);
+  margin-inline: auto;
+  padding-inline: var(--s-gutter);
+}
+
+.s-section {
+  padding-block: var(--s-section);
+}
+
+/* A large rounded panel, set slightly in from the edges of the screen. */
+.s-panel {
+  margin-inline: var(--s-inset);
+  border-radius: var(--s-radius-xl);
+}
+
+.s-mint {
+  background: var(--s-mint);
+}
+
+.s-dark {
+  background: var(--s-forest);
+  color: var(--s-on-dark);
+}
+
+/* ---------- Type ---------- */
+.s-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The sparkle of the logo, in coral. */
+.s-eyebrow::before {
+  content: '';
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+  background: var(--s-coral-strong);
+  -webkit-mask: var(--s-sparkle) center / contain no-repeat;
+  mask: var(--s-sparkle) center / contain no-repeat;
+}
+
+.s-dark .s-eyebrow::before {
+  background: var(--s-sun);
+}
+
+.s-h1,
+.s-h2,
+.s-h3 {
+  font-family: var(--s-serif);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 420;
+  text-wrap: balance;
+}
+
+.s-h1 {
+  font-size: var(--s-text-h1);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.s-h2 {
+  font-size: var(--s-text-h2);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.s-h3 {
+  font-size: var(--s-text-h3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/*
+  The words in italics get a smile drawn under them. It opens from the middle, like a smile,
+  when the title comes into view (or right away for the title at the top of the page).
+*/
+.s-h1 em,
+.s-h2 em {
+  padding-bottom: 0.14em;
+  font-style: italic;
+  font-weight: 380;
+  background: var(--s-smile) center bottom / 100% 0.3em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.s-h1 em {
+  animation: s-smile 1.1s var(--s-ease) 0.55s both;
+}
+
+.is-visible .s-h2 em {
+  animation: s-smile 1.1s var(--s-ease) 0.35s both;
+}
+
+/* Short words in italics stay together: one line, one smile. */
+.s-h1 em.s-keep,
+.s-h2 em.s-keep {
+  display: inline-block;
+  max-width: 100%;
+}
+
+@keyframes s-smile {
+  from {
+    background-size: 0% 0.3em;
+  }
+}
+
+.s-lead {
+  max-width: 44ch;
+  font-size: var(--s-text-lead);
+  line-height: 1.6;
+  color: var(--s-ink-soft);
+}
+
+.s-dark .s-lead {
+  color: var(--s-on-dark-soft);
+}
+
+.s-nowrap {
+  white-space: nowrap;
+}
+
+.s-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.s-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: 0.85em 1.55em;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.35s ease,
+    transform 0.4s var(--s-bounce);
+}
+
+.s-button:hover {
+  transform: translateY(-2px);
+}
+
+.s-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.s-button svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  transition: transform 0.4s var(--s-ease);
+}
+
+.s-button:hover svg {
+  transform: translateX(0.15rem);
+}
+
+/* Forest on coral reads well (4.6 : 1); white on coral would not. */
+.s-button--primary {
+  background: var(--s-coral);
+  color: var(--s-forest);
+  box-shadow: 0 0.9rem 1.8rem -1.1rem rgb(242 96 60 / 0.75);
+}
+
+.s-button--primary:hover {
+  background: var(--s-coral-strong);
+  box-shadow: 0 1.1rem 2rem -1rem rgb(242 96 60 / 0.8);
+}
+
+.s-button--dark {
+  background: var(--s-ink);
+  color: var(--s-on-dark);
+}
+
+.s-button--dark:hover {
+  background: var(--s-forest);
+}
+
+.s-button--outline {
+  border-color: var(--s-line-strong);
+}
+
+.s-button--outline:hover {
+  border-color: var(--s-ink);
+  background: var(--s-surface);
+}
+
+.s-button--light {
+  border-color: var(--s-line-dark);
+  color: var(--s-on-dark);
+}
+
+.s-button--light:hover {
+  border-color: var(--s-on-dark);
+  background: rgb(243 246 241 / 0.08);
+}
+
+.s-button--white {
+  background: var(--s-surface);
+  color: var(--s-ink);
+}
+
+.s-button--white:hover {
+  background: var(--s-bg);
+}
+
+.s-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-bottom: 0.15em;
+  border-bottom: 1.5px solid var(--s-coral);
+  font-weight: 650;
+  transition: border-color 0.25s ease;
+}
+
+.s-link:hover {
+  border-color: var(--s-ink);
+}
+
+.s-dark .s-link:hover {
+  border-color: var(--s-on-dark);
+}
+
+.s-link svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 0.4s var(--s-ease);
+}
+
+.s-link:hover svg {
+  transform: translateX(0.25rem);
+}
+
+/* ---------- Photos ---------- */
+.s-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--s-radius-lg);
+  background: var(--s-cream);
+  isolation: isolate;
+}
+
+/* The capsule: a photo with fully rounded ends, the shape of a pill or a smile seen from above. */
+.s-frame--capsule {
+  border-radius: 999px;
+}
+
+.s-frame--round {
+  border-radius: 50%;
+}
+
+/* ---------- One soft colour per treatment (cards, choices, answers), read from data-tint ---------- */
+[data-tint] {
+  --tint: var(--s-mint);
+  --tint-strong: var(--s-mint-deep);
+}
+
+[data-tint='detartrage'] {
+  --tint: #dcedf7;
+  --tint-strong: #2d6f96;
+}
+
+[data-tint='caries'] {
+  --tint: #ffecc9;
+  --tint-strong: #a8670f;
+}
+
+[data-tint='blanchiment'] {
+  --tint: var(--s-coral-soft);
+  --tint-strong: #d94f2b;
+}
+
+[data-tint='implant'] {
+  --tint: #e9e3f6;
+  --tint-strong: #6a54a8;
+}
+
+[data-tint='aligneurs'] {
+  --tint: #d8f1ee;
+  --tint-strong: #237a72;
+}
+
+[data-tint='enfants'] {
+  --tint: #fff0b3;
+  --tint-strong: #8a6d00;
+}
+
+[data-tint='urgence'] {
+  --tint: #ffdcd6;
+  --tint-strong: #c13f1d;
+}
+
+/* ---------- Icon badges ---------- */
+.s-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--s-mint);
+  color: var(--s-ink);
+  transition:
+    background-color 0.3s ease,
+    transform 0.5s var(--s-bounce);
+}
+
+.s-badge svg {
+  width: 58%;
+  height: 58%;
+}
+
+/* ---------- Lists with a sparkle as the bullet ---------- */
+.s-sparkles {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.s-sparkles li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.s-sparkles li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: var(--s-coral);
+  -webkit-mask: var(--s-sparkle) center / contain no-repeat;
+  mask: var(--s-sparkle) center / contain no-repeat;
+}
+
+/* ---------- Forms ---------- */
+.s-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.s-label {
+  font-size: var(--s-text-small);
+  font-weight: 650;
+}
+
+.s-label small {
+  font-size: inherit;
+  font-weight: 450;
+  color: var(--s-ink-soft);
+}
+
+.s-input {
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--s-line-strong);
+  border-radius: 14px;
+  background: var(--s-surface);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.s-input:hover {
+  border-color: rgb(18 48 43 / 0.45);
+}
+
+.s-input:focus {
+  border-color: var(--s-ink);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--s-mint);
+}
+
+.s-input:user-invalid {
+  border-color: var(--s-alert);
+}
+
+textarea.s-input {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+select.s-input {
+  appearance: none;
+  padding-right: 2.75rem;
+  background: var(--s-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312302b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    right 1rem center / 1.1rem no-repeat;
+}
+
+/* Pills: radio buttons drawn as rounded labels. */
+.s-pill {
+  position: relative;
+  display: inline-flex;
+}
+
+.s-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.s-pill span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  min-height: 2.9rem;
+  padding: 0.45rem 1.15rem;
+  border: 1.5px solid var(--s-line-strong);
+  border-radius: 999px;
+  background: var(--s-surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.s-pill span:hover {
+  border-color: var(--s-ink);
+}
+
+.s-pill input:checked + span {
+  border-color: var(--s-ink);
+  background: var(--s-ink);
+  color: var(--s-on-dark);
+}
+
+.s-pill input:focus-visible + span {
+  outline: 2px solid var(--s-coral-strong);
+  outline-offset: 2px;
+}
+
+/* ---------- The live status (open or closed), shown in the header and on the contact page ---------- */
+.s-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--s-text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.s-status__dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--s-ink-soft);
+}
+
+.s-status.is-open .s-status__dot {
+  background: #2fae7d;
+}
+
+/* A soft ring that breathes around the dot while the practice is open. */
+.s-status.is-open .s-status__dot::after {
+  content: '';
+  position: absolute;
+  inset: -0.3rem;
+  border-radius: 50%;
+  background: rgb(47 174 125 / 0.35);
+  animation: s-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes s-breathe {
+  0%,
+  100% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.s-status__soft {
+  font-weight: 450;
+  color: var(--s-ink-soft);
+}
+
+.s-dark .s-status__soft {
+  color: var(--s-on-dark-soft);
+}
+
+/* ---------- Opening animations ---------- */
+@keyframes s-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes s-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-25deg);
+  }
+}
+
+/* The capsule opens from its middle, the photo settles inside. */
+@keyframes s-open {
+  from {
+    clip-path: inset(18% 0 18% 0 round 999px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+@keyframes s-drift {
+  to {
+    transform: translate(-6%, 5%) rotate(14deg) scale(1.08);
+    border-radius: 56% 44% 42% 58% / 44% 58% 42% 56%;
+  }
+}
+
+@keyframes s-settle {
+  from {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes s-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(0.82) rotate(18deg);
+  }
+}

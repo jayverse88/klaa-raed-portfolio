@@ -1,0 +1,27 @@
+---
+/** A demo photo, by name: light formats, the right width for each screen, and a blurred preview while it loads. */
+import DemoPhoto from '../../shared/DemoPhoto.astro';
+import { getPhoto, photos, type PhotoName } from '../photos';
+import { placeholders } from '../placeholders';
+
+interface Props {
+  name: PhotoName;
+  alt: string;
+  sizes: string;
+  class?: string;
+  /** The first, visible photos of a page load right away; the others wait until they are close. */
+  priority?: boolean;
+}
+
+const { name, alt, sizes, class: className, priority = false } = Astro.props;
+---
+
+<DemoPhoto
+  image={getPhoto(name)}
+  alt={alt}
+  sizes={sizes}
+  position={photos[name]}
+  placeholder={placeholders[name]}
+  class:list={['photo', className]}
+  priority={priority}
+/>

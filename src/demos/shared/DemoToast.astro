@@ -1,0 +1,42 @@
+---
+/**
+ * Short message shown when a visitor presses a button that only works on a real website.
+ * Its colours come from the demo: --toast-bg and --toast-fg.
+ */
+interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+---
+
+<p class="toast" role="status" aria-live="polite" data-toast data-message={message}></p>
+
+<style>
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 80;
+    max-width: min(28rem, calc(100% - 2rem));
+    margin: 0;
+    padding: 0.85rem 1.25rem;
+    border-radius: 14px;
+    background: var(--toast-bg, #151515);
+    color: var(--toast-fg, #f5f5f2);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.45);
+    opacity: 0;
+    transform: translate(-50%, 1rem);
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .toast:global(.is-visible) {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>

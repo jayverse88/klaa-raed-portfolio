@@ -1,0 +1,267 @@
+---
+import Button from './Button.astro';
+import { site } from '../data/site';
+import { getDictionary, otherLocale, routes, type Locale, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  page?: RouteKey;
+}
+
+const { lang, page } = Astro.props;
+const t = getDictionary(lang);
+const other = otherLocale(lang);
+const navItems = ['work', 'services', 'about', 'contact'] as const satisfies readonly RouteKey[];
+const isCurrent = (key: RouteKey) => key === page || (key === 'work' && page === 'pianoPiano');
+---
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <a class="header__logo" href={routes.home[lang]} data-label={t.nav.home}>
+      Klaa <span>Raéd</span>
+    </a>
+
+    <nav class="header__nav" aria-label={t.a11y.mainNav}>
+      <ul class="header__list">
+        {
+          navItems.map((key) => (
+            <li>
+              <a class="header__link" href={routes[key][lang]} aria-current={isCurrent(key) ? 'page' : undefined}>
+                {t.nav[key]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a
+      class="header__lang"
+      href={routes[page ?? 'home'][other]}
+      hreflang={other}
+      lang={other}
+      aria-label={t.a11y.langSwitch}
+      data-label={t.nav.langName}
+    >
+      {t.nav.langShort}
+    </a>
+
+    <Button href={site.whatsapp.link} external size="small" icon="whatsapp" class="header__cta">
+      {t.nav.whatsapp}
+    </Button>
+
+    <button class="header__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span data-open-text={t.nav.menu} data-close-text={t.nav.close}>{t.nav.menu}</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" data-menu>
+  <nav class="container menu__inner" aria-label={t.a11y.mainNav}>
+    <ul class="menu__list">
+      {
+        (['home', ...navItems] as const).map((key, index) => (
+          <li style={`--i: ${index}`}>
+            <a class="menu__link" href={routes[key][lang]} aria-current={isCurrent(key) ? 'page' : undefined}>
+              {t.nav[key]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="menu__footer">
+      <a class="link" href={site.whatsapp.link} target="_blank" rel="noopener noreferrer">{site.whatsapp.display}</a>
+      <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="link" href={routes[page ?? 'home'][other]} hreflang={other} lang={other}>{t.nav.langName}</a>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    transition:
+      transform 0.6s var(--ease-out),
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease;
+    border-bottom: 1px solid transparent;
+  }
+
+  .header.is-scrolled {
+    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--color-line);
+  }
+
+  .header.is-hidden {
+    transform: translateY(-101%);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 2rem);
+    min-height: var(--header-height);
+  }
+
+  .header__logo {
+    font-size: 1.15rem;
+    font-weight: 780;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .header__logo span {
+    color: var(--color-accent);
+  }
+
+  .header__nav {
+    margin-left: auto;
+  }
+
+  .header__list {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2.25rem);
+  }
+
+  .header__link {
+    position: relative;
+    font-size: 0.95rem;
+    color: var(--color-ink-soft);
+    transition: color var(--duration-fast) ease;
+  }
+
+  .header__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.35rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .header__link:hover,
+  .header__link[aria-current='page'] {
+    color: var(--color-ink);
+  }
+
+  .header__link:hover::after,
+  .header__link[aria-current='page']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .header__lang {
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    padding: 0.5em 0.8em;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .header__lang:hover {
+    border-color: var(--color-ink);
+  }
+
+  .header__toggle {
+    display: none;
+    margin-left: auto;
+    padding: 0.6em 1em;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 620;
+    cursor: pointer;
+  }
+
+  @media (max-width: 56rem) {
+    .header__nav,
+    .header__lang,
+    .header__inner :global(.header__cta) {
+      display: none;
+    }
+
+    .header__toggle {
+      display: inline-flex;
+    }
+  }
+
+  /* Full-screen menu (small screens) */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: flex;
+    align-items: flex-end;
+    padding-block: calc(var(--header-height) + 2rem) 2.5rem;
+    background: var(--color-night);
+    color: var(--color-on-night);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path 0.7s var(--ease-in-out),
+      visibility 0s linear 0.7s;
+  }
+
+  :global(.menu-open) .menu {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition:
+      clip-path 0.7s var(--ease-in-out),
+      visibility 0s;
+  }
+
+  :global(.menu-open) .header {
+    background: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+    color: var(--color-on-night);
+  }
+
+  .menu__inner {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .menu__link {
+    display: inline-block;
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
+    font-weight: 760;
+    font-stretch: 108%;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    transform: translateY(1.5rem);
+    opacity: 0;
+    transition:
+      transform 0.7s var(--ease-out),
+      opacity 0.7s var(--ease-out);
+  }
+
+  :global(.menu-open) .menu__link {
+    transform: none;
+    opacity: 1;
+    transition-delay: calc(0.25s + var(--i) * 0.06s);
+  }
+
+  .menu__link[aria-current='page'] {
+    color: var(--color-on-night-soft);
+  }
+
+  .menu__footer {
+    display: grid;
+    gap: 0.6rem;
+    color: var(--color-on-night-soft);
+    font-size: 0.95rem;
+  }
+</style>

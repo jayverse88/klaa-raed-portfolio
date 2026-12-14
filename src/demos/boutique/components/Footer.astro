@@ -1,0 +1,176 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import Logo from './Logo.astro';
+import Stars from './Stars.astro';
+import { footer, nav, site } from '../content';
+import { categories } from '../data/products';
+import { categoryLink, pages } from '../routes';
+---
+
+<footer class="footer">
+  <Stars count={45} seed={31} />
+  <div class="w-container footer__inner">
+    <div class="footer__brand">
+      <a href={pages.home} aria-label={`${site.name}, ${nav.home}`}>
+        <Logo name={site.name} />
+      </a>
+      <p class="footer__meaning">{site.meaning}</p>
+      <p class="footer__text">{footer.text}</p>
+    </div>
+
+    <nav class="footer__col" aria-labelledby="footer-shop">
+      <h2 class="footer__title" id="footer-shop">{footer.shop}</h2>
+      <ul class="footer__links">
+        {
+          categories.map((category) => (
+            <li>
+              <a href={categoryLink(category.id)}>{category.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer__col">
+      <h2 class="footer__title">{footer.help}</h2>
+      <ul class="footer__links">
+        <li><a href={`${pages.story}#faq`}>{footer.helpLinks[0]}</a></li>
+        <li><button type="button" data-demo-action>{footer.helpLinks[1]}</button></li>
+        <li><a href={pages.story}>{nav.story}</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h2 class="footer__title">{footer.write}</h2>
+      <button class="footer__mail" type="button" data-demo-action>
+        <DemoIcon name="mail" />
+        {site.email}
+      </button>
+      <p class="footer__from">{site.from}</p>
+    </div>
+  </div>
+
+  <div class="w-container footer__bottom">
+    <p>{footer.rights}</p>
+    <p>{site.tagline}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(4rem, 3rem + 4vw, 6rem) 2rem;
+    border-top: 1px solid var(--w-line);
+    background: linear-gradient(180deg, var(--w-night), var(--w-deep));
+  }
+
+  .footer__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .footer__brand {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .footer__meaning {
+    max-width: 18rem;
+    font: 600 1.35rem/1.2 var(--w-display);
+    letter-spacing: -0.01em;
+  }
+
+  .footer__text,
+  .footer__from {
+    color: var(--w-mist);
+    font-size: 0.875rem;
+  }
+
+  .footer__title {
+    margin-bottom: 1rem;
+    color: var(--w-ember);
+    font: 600 0.75rem/1.2 var(--w-font);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .footer__links {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .footer__links a,
+  .footer__links button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--w-sand-soft);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .footer__links a:hover,
+  .footer__links button:hover {
+    color: var(--w-sand);
+  }
+
+  .footer__mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--w-sand);
+    font-size: 0.95rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .footer__mail :global(svg) {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--w-amber);
+  }
+
+  .footer__mail:hover {
+    color: var(--w-ember);
+  }
+
+  .footer__bottom {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--w-line);
+    color: var(--w-mist);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 60rem) {
+    .footer__inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .footer__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

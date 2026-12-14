@@ -1,0 +1,433 @@
+---
+/** The Omra page and the trips page: same layout, same filters, each with its own kind of card. */
+import ContactBand from '../components/ContactBand.astro';
+import OmraCard from '../components/OmraCard.astro';
+import PageHero from '../components/PageHero.astro';
+import Rating from '../components/Rating.astro';
+import SectionHead from '../components/SectionHead.astro';
+import TripPass from '../components/TripPass.astro';
+import Layout from '../Layout.astro';
+import { plainText } from '../../shared/emphasis';
+import { formatMonth, formatPrice, plural } from '../../shared/format';
+import { airports, departureDates, departureMonths, LOW_SEATS, omraOffers, tripOffers, type Theme } from '../data/offers';
+import { getDictionary } from '../i18n';
+import { offerPath, pages } from '../routes';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+  kind: 'omra' | 'trip';
+}
+
+const { lang, kind } = Astro.props;
+const t = getDictionary(lang);
+const other = lang === 'fr' ? 'en' : 'fr';
+const isOmra = kind === 'omra';
+const list = isOmra ? omraOffers : tripOffers;
+const page = isOmra ? 'omra' : 'trips';
+const meta = t.meta[page];
+const intro = isOmra ? t.omraPage : t.tripsPage;
+const themes: Theme[] = ['beach', 'city', 'culture', 'desert'];
+const departureCount = list.reduce((total, offer) => total + offer.departures.length, 0);
+const offersCount = isOmra
+  ? plural(lang, list.length, t.omraPage.results.formulas)
+  : plural(lang, list.length, t.tripsPage.results);
+const departuresCount = plural(lang, departureCount, t.omraPage.results.departures);
+
+/* What the filter script needs to write its labels in the right language. */
+const labels = {
+  lang,
+  cities: t.common.cities,
+  codes: airports,
+  next: t.common.nextDeparture,
+  matching: t.omraPage.nextMatching,
+  lowSeats: LOW_SEATS,
+  forms: isOmra ? [t.omraPage.results.formulas, t.omraPage.results.departures] : [t.tripsPage.results],
+};
+---
+
+<Layout lang={lang} title={meta.title} description={meta.description} alternate={pages[page][other]} current={page}>
+  <PageHero
+    photo={isOmra ? 'madinah-lattice' : 'plane'}
+    alt={intro.imageAlt}
+    eyebrow={intro.eyebrow}
+    title={intro.title}
+    text={intro.text}
+  >
+    <p class="tally">
+      <span>{offersCount}</span>
+      <span>{departuresCount}</span>
+      <span>{t.common.cities.alger} · {t.common.cities.oran}</span>
+    </p>
+  </PageHero>
+
+  <section class="listing">
+    <div class="v-container">
+      <form class="filters" data-filters data-labels={JSON.stringify(labels)} aria-label={t.omraPage.filters}>
+        {
+          !isOmra && (
+            <fieldset class="filters__group">
+              <legend class="v-label">{t.tripsPage.themeLabel}</legend>
+              <div class="filters__pills">
+                <label class="v-pill">
+                  <input type="radio" name="theme" value="" checked />
+                  <span>{t.tripsPage.themes.all}</span>
+                </label>
+                {themes.map((theme) => (
+                  <label class="v-pill">
+                    <input type="radio" name="theme" value={theme} />
+                    <span>{t.tripsPage.themes[theme]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )
+        }
+
+        <fieldset class="filters__group">
+          <legend class="v-label">{t.omraPage.city}</legend>
+          <div class="filters__pills">
+            <label class="v-pill">
+              <input type="radio" name="city" value="" checked />
+              <span>{t.omraPage.all}</span>
+            </label>
+            <label class="v-pill">
+              <input type="radio" name="city" value="alger" />
+              <span>{t.common.cities.alger}</span>
+            </label>
+            <label class="v-pill">
+              <input type="radio" name="city" value="oran" />
+              <span>{t.common.cities.oran}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="v-field filters__select">
+          <label class="v-label" for="filter-month">{t.omraPage.month}</label>
+          <select class="v-input" id="filter-month" name="month" data-month-dates={JSON.stringify(departureDates(list))}>
+            <option value="">{t.home.finder.anyMonth}</option>
+            {departureMonths(list).map((month) => <option value={month}>{formatMonth(lang, month)}</option>)}
+          </select>
+        </div>
+
+        {
+          !isOmra && (
+            <div class="v-field filters__select">
+              <label class="v-label" for="filter-sort">{t.tripsPage.sort}</label>
+              <select class="v-input" id="filter-sort" name="sort">
+                <option value="date">{t.tripsPage.sorts.date}</option>
+                <option value="price">{t.tripsPage.sorts.price}</option>
+                <option value="duration">{t.tripsPage.sorts.duration}</option>
+              </select>
+            </div>
+          )
+        }
+      </form>
+
+      <p class="listing__count" aria-live="polite" data-count>
+        {isOmra ? `${offersCount} · ${departuresCount}` : offersCount}
+      </p>
+
+      <ul class:list={['listing__grid', { 'listing__grid--passes': !isOmra }]} data-results>
+        {
+          isOmra
+            ? omraOffers.map((offer) => (
+                <li>
+                  <OmraCard offer={offer} lang={lang} />
+                </li>
+              ))
+            : tripOffers.map((offer) => (
+                <li>
+                  <TripPass offer={offer} lang={lang} />
+                </li>
+              ))
+        }
+      </ul>
+      <p class="listing__empty" data-empty hidden>{t.omraPage.empty}</p>
+    </div>
+  </section>
+
+  {
+    isOmra && (
+      <section class="v-section compare-section">
+        <div class="v-container">
+          <SectionHead eyebrow={t.omraPage.compare.label} title={t.omraPage.compare.title} />
+          <div class="compare" data-appear>
+            <table>
+              <caption class="v-visually-hidden">{plainText(t.omraPage.compare.title)}</caption>
+              <thead>
+                <tr>
+                  <td />
+                  {omraOffers.map((offer) => (
+                    <th scope="col" class:list={{ 'is-featured': offer.featured }}>
+                      {offer.featured && <span class="compare__featured">{t.common.featured}</span>}
+                      <a href={offerPath(lang, offer.slug[lang])}>{offer.title[lang]}</a>
+                      <Rating count={offer.stars} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{t.omraPage.compare.rows.duration}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>
+                      {t.common.days(offer.days)} · {t.common.nights(offer.nights)}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">{t.omraPage.compare.rows.makkah}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>{offer.makkah[lang]}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">{t.omraPage.compare.rows.madinah}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>{offer.madinah[lang]}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">{t.omraPage.compare.rows.meals}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>{offer.meals[lang]}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">{t.omraPage.compare.rows.flight}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>{offer.flight[lang]}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">{t.omraPage.compare.rows.group}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>{offer.group[lang]}</td>
+                  ))}
+                </tr>
+                <tr class="compare__price">
+                  <th scope="row">{t.common.from}</th>
+                  {omraOffers.map((offer) => (
+                    <td class:list={{ 'is-featured': offer.featured }}>{formatPrice(lang, offer.price)}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ContactBand lang={lang} />
+</Layout>
+
+<script>
+  import { initListing } from '../scripts/listing';
+
+  initListing();
+</script>
+
+<style>
+  /* ---------- Figures under the title, from the real data of the page ---------- */
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .tally span {
+    padding: 0.4rem 0.9rem;
+    border: 1px dashed rgb(15 50 55 / 0.3);
+    border-radius: 999px;
+    font-size: var(--v-text-small);
+    font-weight: 600;
+  }
+
+  /* ---------- Filters ---------- */
+  .listing {
+    padding-bottom: var(--v-section);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.25rem 2.25rem;
+    padding: 1.6rem 1.75rem;
+    border-radius: var(--v-radius-lg);
+    background: var(--v-surface);
+    box-shadow: 0 1.25rem 2.5rem -2rem rgb(11 36 40 / 0.35);
+  }
+
+  .filters__group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .filters__group legend {
+    margin-bottom: 0.5rem;
+    padding: 0;
+  }
+
+  .filters__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* As tall as the month list next to them, so the labels line up. */
+  .filters__pills :global(.v-pill span) {
+    min-height: 3.1rem;
+  }
+
+  .filters__select {
+    flex: 1 1 12rem;
+    max-width: 16rem;
+  }
+
+  .listing__count {
+    margin-block: 2.5rem 1.75rem;
+    font-family: var(--v-serif);
+    font-size: 1.5rem;
+  }
+
+  .listing__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .listing__grid li {
+    display: grid;
+  }
+
+  .listing__grid--passes li {
+    filter: drop-shadow(0 1.25rem 1.75rem rgb(11 36 40 / 0.14));
+    transition: transform 0.5s var(--v-ease);
+  }
+
+  .listing__grid--passes li:hover {
+    transform: translateY(-6px);
+  }
+
+  .listing__empty {
+    padding: 3rem 1.5rem;
+    border: 1px dashed rgb(15 50 55 / 0.3);
+    border-radius: var(--v-radius-lg);
+    color: var(--v-ink-soft);
+    text-align: center;
+  }
+
+  /* ---------- Comparison: the package most clients choose stands out ---------- */
+  .compare-section {
+    padding-top: 0;
+  }
+
+  /*
+    On narrow screens the table scrolls sideways: the row names stay in place, and a soft
+    shadow on the edge shows that more columns are hidden there.
+  */
+  .compare {
+    overflow-x: auto;
+    border-radius: var(--v-radius-lg);
+    background:
+      linear-gradient(to left, var(--v-surface) 40%, transparent) right / 3rem 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, rgb(11 36 40 / 0.18), transparent) right / 1rem 100% no-repeat scroll,
+      var(--v-surface);
+    box-shadow: 0 0 0 1px var(--v-line);
+  }
+
+  .compare table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--v-line);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .compare thead th {
+    vertical-align: bottom;
+    font-family: var(--v-serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .compare thead th :global(.rating) {
+    display: flex;
+    margin-top: 0.55rem;
+  }
+
+  .compare thead a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .compare__featured {
+    display: block;
+    width: fit-content;
+    margin-bottom: 0.6rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--v-accent);
+    font-family: var(--v-font);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .compare .is-featured {
+    background: rgb(227 153 74 / 0.09);
+  }
+
+  .compare tbody th {
+    width: 22%;
+    font-size: var(--v-text-small);
+    font-weight: 600;
+    color: var(--v-ink-soft);
+  }
+
+  .compare tbody th,
+  .compare thead td {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--v-surface);
+  }
+
+  .compare__price td {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .compare tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 64rem) {
+    .listing__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .listing__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .filters__select {
+      max-width: none;
+    }
+  }
+</style>

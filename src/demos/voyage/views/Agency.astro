@@ -1,0 +1,219 @@
+---
+import DemoIcon from '../../shared/DemoIcon.astro';
+import PageHero from '../components/PageHero.astro';
+import StarIcon from '../components/StarIcon.astro';
+import Layout from '../Layout.astro';
+import { getDictionary } from '../i18n';
+import { pages } from '../routes';
+import type { Locale } from '../../../i18n/routes';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const { agency } = t;
+const other = lang === 'fr' ? 'en' : 'fr';
+const subjects = Object.entries(agency.form.subjects);
+---
+
+<Layout lang={lang} title={t.meta.agency.title} description={t.meta.agency.description} alternate={pages.agency[other]} current="agency">
+  <PageHero photo="algiers-casbah" alt={agency.imageAlt} eyebrow={agency.eyebrow} title={agency.title} text={agency.text} />
+
+  <section class="agency-section">
+    <div class="v-container agency">
+      <div class="details v-dark" data-appear>
+        <h2 class="details__title">{agency.details.title}</h2>
+        <dl class="details__list">
+          <div>
+            <dt><DemoIcon name="pin" />{agency.details.address}</dt>
+            <dd>{agency.details.addressValue}</dd>
+          </div>
+          <div>
+            <dt><DemoIcon name="clock" />{agency.details.hours}</dt>
+            <dd>{agency.details.hoursValue}</dd>
+          </div>
+          <div>
+            <dt><DemoIcon name="phone" />{agency.details.phone}</dt>
+            <dd>021 00 00 00</dd>
+          </div>
+          <div>
+            <dt><DemoIcon name="mail" />{agency.details.email}</dt>
+            <dd>contact@darb-voyages.dz</dd>
+          </div>
+        </dl>
+        <div class="details__actions">
+          <button class="v-button v-button--primary" type="button" data-demo-action>
+            <DemoIcon name="whatsapp" />
+            {t.contactBand.whatsapp}
+          </button>
+          <button class="v-button v-button--light" type="button" data-demo-action>
+            <DemoIcon name="phone" />
+            {t.contactBand.call}
+          </button>
+        </div>
+      </div>
+
+      <div class="message" id="contact-form" data-appear>
+        <form class="message__form" action="#contact-form" data-contact-form>
+          <h2 class="details__title">{agency.form.title}</h2>
+          <div class="message__row">
+            <div class="v-field">
+              <label class="v-label" for="contact-name">{agency.form.name}</label>
+              <input class="v-input" id="contact-name" name="name" autocomplete="name" required />
+            </div>
+            <div class="v-field">
+              <label class="v-label" for="contact-phone">{agency.form.phone}</label>
+              <input class="v-input" id="contact-phone" name="phone" type="tel" autocomplete="tel" minlength="9" required />
+            </div>
+          </div>
+          <div class="v-field">
+            <label class="v-label" for="contact-subject">{agency.form.subject}</label>
+            <select class="v-input" id="contact-subject" name="subject">
+              {subjects.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+          </div>
+          <div class="v-field">
+            <label class="v-label" for="contact-message">{agency.form.message}</label>
+            <textarea class="v-input" id="contact-message" name="message" rows="5" required></textarea>
+          </div>
+          <button class="v-button v-button--dark" type="submit">
+            {agency.form.submit}
+            <DemoIcon name="arrow" />
+          </button>
+        </form>
+
+        <div class="message__success" data-contact-success hidden tabindex="-1">
+          <StarIcon name="check" />
+          <p class="message__title">{agency.form.successTitle}</p>
+          <p>{agency.form.successText}</p>
+          <p class="message__note">{agency.form.demoNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { initContactForm } from '../../shared/contact';
+
+  initContactForm();
+</script>
+
+<style>
+  .agency-section {
+    padding-bottom: var(--v-section);
+  }
+
+  .agency {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .details,
+  .message {
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-radius: var(--v-radius-lg);
+  }
+
+  .details {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .message {
+    background: var(--v-surface);
+    box-shadow: var(--v-shadow), 0 0 0 1px var(--v-line);
+  }
+
+  .details__title {
+    font-family: var(--v-serif);
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .details__list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .details__list div + div {
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--v-line-dark);
+  }
+
+  .details__list dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--v-gold-light);
+  }
+
+  .details__list :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .details__list dd {
+    margin-top: 0.3rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .details__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .message__form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .message__form > :global(.v-button) {
+    justify-self: start;
+  }
+
+  .message__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .message__success {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .message__success:focus {
+    outline: none;
+  }
+
+  .message__title {
+    font-family: var(--v-serif);
+    font-size: 2.25rem;
+    line-height: 1.05;
+  }
+
+  .message__note {
+    font-size: var(--v-text-small);
+    color: var(--v-ink-soft);
+  }
+
+  @media (max-width: 56rem) {
+    .agency,
+    .message__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

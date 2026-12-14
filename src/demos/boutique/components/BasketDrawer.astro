@@ -1,0 +1,107 @@
+---
+/** The basket, sliding in from the side of the screen when a product is added or the basket button is pressed. */
+import DemoIcon from '../../shared/DemoIcon.astro';
+import BasketView from './BasketView.astro';
+import { basketTexts as t } from '../content';
+---
+
+<dialog class="drawer" aria-labelledby="drawer-title" data-drawer>
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <h2 class="drawer__title" id="drawer-title">
+        {t.title} <span data-basket-items></span>
+      </h2>
+      <button class="drawer__close" type="button" aria-label={t.close} data-drawer-close>
+        <DemoIcon name="close" />
+      </button>
+    </div>
+    <BasketView variant="drawer" />
+  </div>
+</dialog>
+
+<style>
+  .drawer {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--w-sand);
+    overflow: hidden;
+  }
+
+  .drawer::backdrop {
+    background: rgb(5 8 26 / 0.6);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .drawer:global(.is-open)::backdrop {
+    opacity: 1;
+  }
+
+  .drawer__panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: min(28rem, 100%);
+    padding: 1.5rem clamp(1.25rem, 4vw, 2rem) 2rem;
+    overflow-y: auto;
+    border-left: 1px solid var(--w-line);
+    background:
+      radial-gradient(120% 40% at 100% 0%, rgb(243 164 58 / 0.12), transparent 60%),
+      var(--w-night-2);
+    box-shadow: -2rem 0 4rem -2rem #000;
+    transform: translateX(100%);
+    transition: transform 0.45s var(--w-ease);
+  }
+
+  .drawer:global(.is-open) .drawer__panel {
+    transform: none;
+  }
+
+  .drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .drawer__title {
+    font: 700 1.6rem/1.1 var(--w-display);
+    letter-spacing: -0.02em;
+  }
+
+  .drawer__title span {
+    color: var(--w-mist);
+    font: 500 0.95rem var(--w-font);
+    letter-spacing: 0;
+  }
+
+  .drawer__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--w-line-strong);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .drawer__close:hover {
+    border-color: var(--w-sand-soft);
+  }
+
+  .drawer__close :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+</style>

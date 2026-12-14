@@ -1,0 +1,18 @@
+---
+/**
+ * Open or closed, right now in Algiers: "Ouvert · jusqu’à 18 h". Filled in by scripts/status.ts,
+ * so it stays hidden until the browser knows the time.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<p class:list={['s-status', className]} data-status hidden>
+  <span class="s-status__dot" aria-hidden="true"></span>
+  <span data-status-label></span>
+  <span class="s-status__soft" aria-hidden="true">·</span>
+  <span class="s-status__soft" data-status-detail></span>
+</p>
